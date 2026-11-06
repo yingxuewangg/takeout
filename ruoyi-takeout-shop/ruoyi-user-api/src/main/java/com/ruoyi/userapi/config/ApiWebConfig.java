@@ -14,6 +14,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * - /api/menu/list 菜单列表
  * - /api/goods/** 商品搜索/详情（售罄可看详情）
  * - /api/goods/stock/** 今日剩余库存（T12；游客可看，与菜单浏览一致）
+ * - /api/recommend/hot 推荐热度榜（T30；游客可看，与菜单浏览一致）
  * 其余 /api/** 一律要求登录（T4 下单等交易接口默认受保护）。
  *
  * @author 阿婆干饭社
@@ -38,6 +39,8 @@ public class ApiWebConfig implements WebMvcConfigurer
                         "/api/comment/list/**",
                         "/api/comment/stats/**",
                         // 微信支付回调（T23）：微信服务器到商户服务器的调用，无会员登录态，接口内自行验签
-                        "/api/pay/wechat/**");
+                        "/api/pay/wechat/**",
+                        // 推荐热度榜（T30）：游客可看，与菜单浏览一致；个性化 /api/recommend/mine 仍需登录
+                        "/api/recommend/hot");
     }
 }

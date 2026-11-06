@@ -17,7 +17,9 @@ services:
       MYSQL_DATABASE: takeout
       TZ: Asia/Shanghai
     ports:
-      - "3306:3306"
+      # 宿主机用 13306：3306 常落在本机保留端口段（netsh excludedportrange 每次重启漂移，绑定被拒），
+      # 与 RocketMQ 19876 同理固定高位端口
+      - "13306:3306"
     volumes:
       - takeout-mysql-data:/var/lib/mysql
       - ./sql/ry_20260417.sql:/docker-entrypoint-initdb.d/01-ruoyi.sql:ro
