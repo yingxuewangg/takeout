@@ -327,7 +327,8 @@ public class AiChatServiceImpl implements AiChatService
         try
         {
             List<java.util.Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "select g.name, g.price, g.sold_out, g.description, c.name as category_name "
+                    "select g.name, g.price, g.sold_out, g.description, c.name as category_name, "
+                            + "(select count(*) from biz_goods_spec s where s.goods_id = g.id) as spec_cnt "
                             + "from biz_goods g left join biz_category c on c.id = g.category_id "
                             + "where g.status = '1' and c.status = '0' order by c.sort asc, g.sort asc, g.id asc");
             if (rows.isEmpty())
@@ -339,6 +340,11 @@ public class AiChatServiceImpl implements AiChatService
             {
                 Object soldOut = row.get("sold_out");
                 String status = "1".equals(String.valueOf(soldOut)) ? "（今日已售罄）" : "";
+                Object specCnt = row.get("spec_cnt");
+                if (specCnt instanceof Number && ((Number) specCnt).longValue() > 0)
+                {
+                    status = "（多规格）" + status;
+                }
                 Object desc = row.get("description");
                 sb.append("- ").append(row.get("name"))
                   .append(" ¥").append(formatPrice(row.get("price")));
