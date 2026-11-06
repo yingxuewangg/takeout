@@ -55,6 +55,29 @@
 			<text class="entry-arrow">›</text>
 		</view>
 
+		<!-- 为你推荐（四期 T30/T31：登录走个性化推荐，游客走销量热度榜） -->
+		<view class="reco-bar ap-card" v-if="recommends.length">
+			<view class="reco-head">
+				<text class="reco-title">👀 为你推荐</text>
+				<text class="reco-sub">{{ recoSource === 'mine' ? '照你的口味挑的' : '店里人气 TOP' }}</text>
+			</view>
+			<scroll-view class="reco-scroll" scroll-x>
+				<view
+					class="reco-card ap-press"
+					v-for="g in recommends"
+					:key="'r-' + g.goodsId"
+					@tap="goDetail({ id: g.goodsId })"
+				>
+					<image class="reco-img" :src="g.image" mode="aspectFill" />
+					<text class="reco-name">{{ g.name }}</text>
+					<view class="reco-bottom">
+						<text class="reco-price">¥{{ g.price }}</text>
+						<text class="reco-reason">{{ g.reason }}</text>
+					</view>
+				</view>
+			</scroll-view>
+		</view>
+
 		<!-- 搜索 -->
 		<view class="search-bar">
 			<view class="search-box ap-card">
@@ -173,7 +196,9 @@ export default {
 			cartAmount: 0,               // 购物车有效合计金额
 			flyDots: [],                 // 加购飞入动画点
 			flySeq: 0,
-			favoriteIds: []              // T20 收藏的菜品ID集合（❤状态展示）
+			favoriteIds: [],             // T20 收藏的菜品ID集合（❤状态展示）
+			recommends: [],              // 四期 T31 为你推荐（RecommendVo 列表）
+			recoSource: 'hot'            // 推荐来源：mine=个性化 / hot=热度兜底
 		}
 	},
 	onLoad(options) {
@@ -191,6 +216,7 @@ export default {
 		this.loadMenu()
 		this.loadCartSummary()
 		this.loadFavorites()
+		this.loadRecommends()
 	},
 	onPullDownRefresh() {
 		Promise.all([this.loadShop(), this.loadMenu()]).finally(() => uni.stopPullDownRefresh())
@@ -409,6 +435,31 @@ export default {
 		goFavorites() {
 			uni.navigateTo({ url: '/pages/favorite/list' })
 		},
+		/**
+		 * 四期 T31：为你推荐。
+		 * 登录用户走 /mine（ItemCF 个性化），未登录或个性化失败回退 /hot 热度榜；列表为空整块隐藏。
+		 */
+		async loadRecommends() {
+			this.recommends = []
+			if (getMember()) {
+				try {
+					const body = await request({ url: '/api/recommend/mine?limit=8' })
+					this.recommends = body.data || []
+					this.recoSource = 'mine'
+				} catch (e) {
+					console.warn('个性化推荐加载失败，回退热度榜:', e.message)
+				}
+			}
+			if (!this.recommends.length) {
+				try {
+					const body = await request({ url: '/api/recommend/hot?limit=8', needAuth: false })
+					this.recommends = body.data || []
+					this.recoSource = 'hot'
+				} catch (e) {
+					this.recommends = []
+				}
+			}
+		},
 		/** T20 加载收藏 ID 集合（未登录静默跳过，❤ 均为空心） */
 		async loadFavorites() {
 			if (!getMember()) {
@@ -534,6 +585,82 @@ export default {
 		justify-content: space-between;
 		font-size: 22rpx;
 		color: $ap-text-light;
+	}
+}
+
+/* 为你推荐（四期 T31：横滑卡片） */
+.reco-bar {
+	margin-top: 20rpx;
+	padding: 24rpx 0 24rpx 24rpx;
+
+	.reco-head {
+		display: flex;
+		align-items: baseline;
+		padding-right: 24rpx;
+
+		.reco-title {
+			font-size: 30rpx;
+			font-weight: 700;
+			color: $ap-text;
+		}
+
+		.reco-sub {
+			margin-left: 12rpx;
+			font-size: 22rpx;
+			color: $ap-text-light;
+		}
+	}
+
+	.reco-scroll {
+		margin-top: 20rpx;
+		white-space: nowrap;
+	}
+
+	.reco-card {
+		display: inline-block;
+		width: 200rpx;
+		margin-right: 20rpx;
+		vertical-align: top;
+		white-space: normal;
+
+		.reco-img {
+			width: 200rpx;
+			height: 200rpx;
+			border-radius: $ap-radius;
+			background-color: $ap-bg;
+		}
+
+		.reco-name {
+			display: block;
+			margin-top: 12rpx;
+			font-size: 26rpx;
+			color: $ap-text;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.reco-bottom {
+			margin-top: 6rpx;
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+
+			.reco-price {
+				font-size: 28rpx;
+				font-weight: 700;
+				color: $ap-primary;
+			}
+
+			.reco-reason {
+				max-width: 110rpx;
+				font-size: 18rpx;
+				color: $ap-text-light;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
 	}
 }
 
