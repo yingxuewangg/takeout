@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -98,5 +99,17 @@ public class ApiRiderController
         Long memberId = ApiMemberContext.requireMemberId();
         List<RiderOrderVo> orders = apiRiderService.myOrders(memberId, scope);
         return AjaxResult.success(orders);
+    }
+
+    /**
+     * 骑手位置上报（四期 T37）：骑手端页面存活期间 10-15 秒一次，仅本人配送中订单；
+     * Redis 实时坐标（TTL 90 秒）+ 60 秒节流落库，重复上报幂等（覆盖式）
+     */
+    @PostMapping("/location")
+    public AjaxResult reportLocation(@RequestBody ApiRiderService.LocationBody body)
+    {
+        Long memberId = ApiMemberContext.requireMemberId();
+        apiRiderService.reportLocation(memberId, body.getOrderId(), body.getLongitude(), body.getLatitude());
+        return AjaxResult.success();
     }
 }

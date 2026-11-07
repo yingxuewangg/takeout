@@ -18,6 +18,7 @@ import com.ruoyi.userapi.domain.vo.OrderCreateVo;
 import com.ruoyi.userapi.domain.vo.OrderDetailVo;
 import com.ruoyi.userapi.domain.vo.OrderListVo;
 import com.ruoyi.userapi.service.ApiOrderService;
+import com.ruoyi.userapi.service.ApiRiderService;
 
 /**
  * 小程序端订单接口（走登录态）
@@ -30,6 +31,9 @@ public class ApiOrderController extends BaseController
 {
     @Autowired
     private ApiOrderService apiOrderService;
+
+    @Autowired
+    private ApiRiderService apiRiderService;
 
     /**
      * 创建订单（从购物车整单提交；成功后购物车清空，返回收银台所需信息）
@@ -84,5 +88,15 @@ public class ApiOrderController extends BaseController
     public AjaxResult repurchase(@PathVariable Long orderId)
     {
         return success(apiOrderService.repurchase(ApiMemberContext.requireMemberId(), orderId));
+    }
+
+    /**
+     * 配送追踪（四期 T37）：店铺坐标/目的地坐标/骑手实时位置（仅配送中）/配送时间线；
+     * 仅订单归属人可见。逻辑在 ApiRiderService（骑手域）实现，本控制器仅挂 /api/order 路由。
+     */
+    @GetMapping("/{id}/track")
+    public AjaxResult track(@PathVariable Long id)
+    {
+        return success(apiRiderService.track(id, ApiMemberContext.requireMemberId()));
     }
 }
