@@ -50,6 +50,22 @@
 							<input class="input region" v-model="form.district" placeholder="区" />
 						</view>
 					</view>
+					<view class="form-row map-row">
+						<text class="label">地图选点</text>
+						<view class="map-pick">
+							<view class="pick-btn ap-press" @tap="pickOnMap">📍 在地图上选点（自动填充地址）</view>
+							<map
+								v-if="form.longitude && form.latitude"
+								class="map-preview"
+								:latitude="Number(form.latitude)"
+								:longitude="Number(form.longitude)"
+								:markers="previewMarkers"
+								:scale="16"
+								:enable-zoom="false"
+								:enable-scroll="false"
+							/>
+						</view>
+					</view>
 					<view class="form-row">
 						<text class="label">详细地址</text>
 						<input class="input" v-model="form.detail" placeholder="街道、楼栋、门牌号" maxlength="255" />
@@ -69,6 +85,7 @@
 
 <script>
 import { request } from '@/utils/request'
+import { getMapKey, reverseGeocode, chooseLocation } from '@/utils/qqmap'
 
 export default {
 	data() {
@@ -78,10 +95,67 @@ export default {
 			form: {}
 		}
 	},
+	computed: {
+		/** 已选点时的小地图预览 marker（iconPath 用项目 logo，微信 map 组件必填） */
+		previewMarkers() {
+			if (!this.form.longitude || !this.form.latitude) return []
+			return [{
+				id: 1,
+				latitude: Number(this.form.latitude),
+				longitude: Number(this.form.longitude),
+				iconPath: '/static/logo.png',
+				width: 24,
+				height: 24
+			}]
+		}
+	},
+	watch: {
+		// 手动改文字地址后，原选点坐标不再可信，清空（重新选点或保存无坐标，均可）
+		'form.province': 'onManualEdit',
+		'form.city': 'onManualEdit',
+		'form.district': 'onManualEdit',
+		'form.detail': 'onManualEdit'
+	},
 	onShow() {
 		this.loadList()
 	},
 	methods: {
+		onManualEdit() {
+			this.form.longitude = null
+			this.form.latitude = null
+		},
+		/**
+		 * 地图选点（四期 T35）：chooseLocation 取坐标 → 逆解析回填省市区/详址 → 存坐标。
+		 * 逆解析失败降级：把选点页返回的完整地址串填入详址（坐标仍保存，骑手追踪可用）。
+		 * 后端未配置 key（/api/map/config 报错）时提示手动填写，选点按钮即优雅降级。
+		 */
+		async pickOnMap() {
+			let key
+			try {
+				key = await getMapKey()
+			} catch (e) {
+				uni.showToast({ title: '地图服务未配置，可手动填写地址', icon: 'none' })
+				return
+			}
+			try {
+				const loc = await chooseLocation()
+				try {
+					const g = await reverseGeocode(key, loc.latitude, loc.longitude)
+					this.form.province = g.province
+					this.form.city = g.city
+					this.form.district = g.district
+					this.form.detail = g.detail
+				} catch (e) {
+					this.form.detail = [loc.address, loc.name].filter(Boolean).join(' ')
+				}
+				// 文字填完再写坐标（上面 watch 会清坐标，最终以此为准）
+				this.form.longitude = loc.longitude
+				this.form.latitude = loc.latitude
+			} catch (e) {
+				if (e.cancelled) return
+				uni.showToast({ title: e.message || '选点失败，可手动填写', icon: 'none' })
+			}
+		},
 		async loadList() {
 			try {
 				const body = await request({ url: '/api/address/list' })
@@ -107,7 +181,7 @@ export default {
 		openForm(address) {
 			this.form = address
 				? { ...address }
-				: { contactName: '', contactPhone: '', province: '', city: '', district: '', detail: '', isDefault: 0 }
+				: { contactName: '', contactPhone: '', province: '', city: '', district: '', detail: '', longitude: null, latitude: null, isDefault: 0 }
 			this.showForm = true
 		},
 		async saveForm() {
@@ -322,6 +396,33 @@ export default {
 				font-size: 28rpx;
 				color: #4a3728;
 				text-align: center;
+			}
+		}
+
+		// 地图选点行（T35）：按钮 + 已选点小地图预览
+		.map-row {
+			align-items: flex-start;
+
+			.map-pick {
+				flex: 1;
+			}
+
+			.pick-btn {
+				height: 72rpx;
+				line-height: 72rpx;
+				text-align: center;
+				border-radius: 16rpx;
+				background-color: #fff6ec;
+				border: 1rpx dashed #ffab91;
+				font-size: 28rpx;
+				color: #ff7043;
+			}
+
+			.map-preview {
+				margin-top: 16rpx;
+				width: 100%;
+				height: 240rpx;
+				border-radius: 16rpx;
 			}
 		}
 	}

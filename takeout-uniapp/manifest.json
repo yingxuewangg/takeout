@@ -56,7 +56,15 @@
         "setting" : {
             "urlCheck" : false
         },
-        "usingComponents" : true
+        "usingComponents" : true,
+        /* 位置隐私接口声明（四期 T35 地图选点 / T38 骑手定位上报）：
+           不声明 requiredPrivateInfos 时 wx.chooseLocation 调用直接 fail */
+        "requiredPrivateInfos" : [ "chooseLocation", "getLocation" ],
+        "permission" : {
+            "scope.userLocation" : {
+                "desc" : "你的位置信息将用于地图选点与查看骑手配送位置"
+            }
+        }
     },
     "mp-alipay" : {
         "usingComponents" : true
