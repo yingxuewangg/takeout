@@ -110,16 +110,23 @@
 				<view class="op plain ap-press" @tap="cancelOrder">取消订单</view>
 				<view class="op primary ap-press" @tap="goPay">去支付</view>
 			</template>
-			<!-- 配送中：退款按钮置灰 + 方案要求提示文案（T7） -->
-			<view v-else-if="order.status === 4 && order.refundStatus === 0" class="op disabled full">
-				配送中请联系商家协商
-			</view>
+			<!-- 配送中：查看配送入口（T39）+ 方案要求提示文案（T7，并排展示） -->
+			<template v-else-if="order.status === 4 && order.refundStatus === 0">
+				<view class="op disabled">配送中请联系商家协商</view>
+				<view class="op primary ap-press" @tap="goTrack">查看配送</view>
+			</template>
 			<!-- 主状态 1-3 且无进行中退款：可申请退款（整单，跳退款申请页） -->
 			<view
 				v-else-if="order.status >= 1 && order.status <= 3 && order.refundStatus === 0"
 				class="op plain full ap-press"
 				@tap="applyRefund"
 			>申请退款（¥{{ fix(order.payAmount) }}）</view>
+			<!-- 已完成外卖单：查看配送时间线（T39） -->
+			<view
+				v-else-if="order.status === 5 && order.deliveryType === 2 && order.refundStatus !== 1"
+				class="op plain full ap-press"
+				@tap="goTrack"
+			>查看配送记录</view>
 			<!-- 退款审核中 / 已退款：仅展示状态，无操作 -->
 			<view v-else-if="order.refundStatus === 1" class="op disabled full">退款审核中，请耐心等待</view>
 			<view v-else-if="order.refundStatus === 2" class="op disabled full">订单已退款</view>
@@ -315,6 +322,10 @@ export default {
 		/** 申请退款（仅整单；主状态 1-3 且无进行中退款，跳退款申请页） */
 		applyRefund() {
 			uni.navigateTo({ url: '/pages/order/refund?orderId=' + this.order.id })
+		},
+		/** 查看配送追踪（四期 T39：配送中/已完成外卖单） */
+		goTrack() {
+			uni.navigateTo({ url: '/pages/order/track?orderId=' + this.order.id })
 		}
 	}
 }

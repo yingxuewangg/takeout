@@ -102,6 +102,12 @@
 			"style": {
 				"navigationBarTitleText": "配送工作台"
 			}
+		},
+		{
+			"path": "pages/order/track",
+			"style": {
+				"navigationBarTitleText": "配送追踪"
+			}
 		}
 	],
 	"globalStyle": {
