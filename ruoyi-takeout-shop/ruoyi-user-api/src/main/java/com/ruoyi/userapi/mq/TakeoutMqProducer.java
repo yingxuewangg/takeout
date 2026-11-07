@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import com.alibaba.fastjson2.JSON;
 
 /**
  * RocketMQ 生产者封装（rocketmq.enabled=false 时本 Bean 不注册，业务侧判空降级）。
@@ -68,6 +69,30 @@ public class TakeoutMqProducer
         catch (Exception e)
         {
             log.error("[MQ] 支付成功事件发送失败（一期仅事件日志，不影响主流程）：orderNo={}", orderNo, e);
+        }
+    }
+
+    /**
+     * 订单状态变更事件（四期 T36：骑手取餐 3->4 / 送达 4->5，与商家端流转共用同一主题与消费端）
+     */
+    public void sendOrderStatusChanged(String orderNo, int fromStatus, int toStatus)
+    {
+        try
+        {
+            java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+            payload.put("orderNo", orderNo);
+            payload.put("fromStatus", fromStatus);
+            payload.put("toStatus", toStatus);
+            org.springframework.messaging.Message<String> msg =
+                    org.springframework.messaging.support.MessageBuilder
+                            .withPayload(JSON.toJSONString(payload)).build();
+            rocketMQTemplate.syncSend(TOPIC_ORDER_STATUS_CHANGED, msg, 3000);
+            log.info("[MQ] 订单状态变更事件已发送：orderNo={} {} -> {}", orderNo, fromStatus, toStatus);
+        }
+        catch (Exception e)
+        {
+            // 发送失败不阻塞主流程
+            log.error("[MQ] 订单状态变更事件发送失败：orderNo={}", orderNo, e);
         }
     }
 }

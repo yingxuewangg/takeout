@@ -47,6 +47,9 @@ public class BizOrder implements Serializable
     /** 收货地址快照（JSON：联系人/电话/省市区/详址；不随后续地址修改变化，堂食为null） */
     private String addressSnapshot;
 
+    /** 接单骑手ID（四期 T36：biz_rider.id；NULL=未分配，堂食恒 NULL） */
+    private Long riderId;
+
     /** 菜品合计 */
     private BigDecimal goodsAmount;
 
@@ -129,6 +132,9 @@ public class BizOrder implements Serializable
 
     public String getAddressSnapshot() { return addressSnapshot; }
     public void setAddressSnapshot(String addressSnapshot) { this.addressSnapshot = addressSnapshot; }
+
+    public Long getRiderId() { return riderId; }
+    public void setRiderId(Long riderId) { this.riderId = riderId; }
 
     public BigDecimal getGoodsAmount() { return goodsAmount; }
     public void setGoodsAmount(BigDecimal goodsAmount) { this.goodsAmount = goodsAmount; }
