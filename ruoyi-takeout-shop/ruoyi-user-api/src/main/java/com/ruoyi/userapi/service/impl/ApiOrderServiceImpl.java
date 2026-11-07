@@ -250,6 +250,12 @@ public class ApiOrderServiceImpl implements ApiOrderService
             snapshot.put("city", address.getCity());
             snapshot.put("district", address.getDistrict());
             snapshot.put("detail", address.getDetail());
+            // 坐标可空（四期 T34）：腾讯地图选点过的地址才带，骑手追踪的目的地坐标来源
+            if (address.getLongitude() != null && address.getLatitude() != null)
+            {
+                snapshot.put("longitude", address.getLongitude());
+                snapshot.put("latitude", address.getLatitude());
+            }
             addressSnapshot = JSON.toJSONString(snapshot);
         }
         else

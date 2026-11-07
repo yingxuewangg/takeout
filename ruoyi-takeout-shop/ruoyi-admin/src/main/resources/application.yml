@@ -201,6 +201,12 @@ takeout:
     # 退款结果回调地址（三期 T25，可选；不配置则用商户平台默认退款回调）
     refund-notify-url: ${TAKEOUT_WXPAY_REFUND_NOTIFY_URL:}
 
+  # 腾讯位置服务（四期 T34/T35：地址选点 + 骑手追踪地图）
+  # key 在 lbs.qq.com 控制台申请；key 本身非密钥，但同样走环境变量注入，不写死在仓库里
+  # 未配置时 /api/map/config 报「地图服务未配置」，小程序端选点按钮自动降级为手填
+  qqmap:
+    key: ${TENCENT_MAP_KEY:}
+
   # AI 业务参数（检索与切片，二期）
   ai:
     # 相似度检索 TopK（方案要求 TopK 片段）

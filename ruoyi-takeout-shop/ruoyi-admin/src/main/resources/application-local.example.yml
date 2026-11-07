@@ -22,3 +22,9 @@ takeout:
     private-key-path: 'C:/keys/apiclient_key.pem'               # 商户私钥文件（本地路径，勿入仓）
     notify-url: 'https://your-domain.example.com/api/pay/wechat/notify'  # 回调地址（https 公网；本地联调用内网穿透）
     refund-notify-url: 'https://your-domain.example.com/api/pay/wechat/refund/notify'  # 退款回调（可选，不配置则用商户平台默认）
+
+  # ---- 腾讯位置服务（四期 T34：地址选点/骑手追踪地图）----
+  # key 在 lbs.qq.com 控制台申请：勾选 WebServiceAPI，域名白名单填小程序 request 合法域名
+  # 也可用环境变量 TENCENT_MAP_KEY 注入，二选一
+  qqmap:
+    key: 'your-tencent-map-key'

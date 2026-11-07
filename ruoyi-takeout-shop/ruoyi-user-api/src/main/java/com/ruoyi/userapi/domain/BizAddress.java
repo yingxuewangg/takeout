@@ -1,6 +1,7 @@
 package com.ruoyi.userapi.domain;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -41,6 +42,12 @@ public class BizAddress implements Serializable
     /** 详细地址 */
     private String detail;
 
+    /** 经度（腾讯地图选点，GCJ-02，可空：未选点的老地址无坐标） */
+    private BigDecimal longitude;
+
+    /** 纬度（腾讯地图选点，GCJ-02，可空） */
+    private BigDecimal latitude;
+
     /** 是否默认地址（0否 1是） */
     private Integer isDefault;
 
@@ -71,6 +78,12 @@ public class BizAddress implements Serializable
 
     public String getDetail() { return detail; }
     public void setDetail(String detail) { this.detail = detail; }
+
+    public BigDecimal getLongitude() { return longitude; }
+    public void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
+
+    public BigDecimal getLatitude() { return latitude; }
+    public void setLatitude(BigDecimal latitude) { this.latitude = latitude; }
 
     public Integer getIsDefault() { return isDefault; }
     public void setIsDefault(Integer isDefault) { this.isDefault = isDefault; }
