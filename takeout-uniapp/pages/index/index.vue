@@ -55,6 +55,13 @@
 			<text class="entry-arrow">›</text>
 		</view>
 
+		<!-- 骑手配送工作台入口（四期 T38：仅商家绑定的骑手可见） -->
+		<view class="order-entry ap-card ap-press" v-if="riderEntryVisible" @tap="goRider">
+			<text class="entry-icon">🛵</text>
+			<text class="entry-text">骑手配送工作台</text>
+			<text class="entry-arrow">›</text>
+		</view>
+
 		<!-- 为你推荐（四期 T30/T31：登录走个性化推荐，游客走销量热度榜） -->
 		<view class="reco-bar ap-card" v-if="recommends.length">
 			<view class="reco-head">
@@ -198,7 +205,8 @@ export default {
 			flySeq: 0,
 			favoriteIds: [],             // T20 收藏的菜品ID集合（❤状态展示）
 			recommends: [],              // 四期 T31 为你推荐（RecommendVo 列表）
-			recoSource: 'hot'            // 推荐来源：mine=个性化 / hot=热度兜底
+			recoSource: 'hot',           // 推荐来源：mine=个性化 / hot=热度兜底
+			riderEntryVisible: false     // 四期 T38 骑手配送入口（登录且 isRider 才显示）
 		}
 	},
 	onLoad(options) {
@@ -217,6 +225,7 @@ export default {
 		this.loadCartSummary()
 		this.loadFavorites()
 		this.loadRecommends()
+		this.loadRiderEntry()
 	},
 	onPullDownRefresh() {
 		Promise.all([this.loadShop(), this.loadMenu()]).finally(() => uni.stopPullDownRefresh())
@@ -497,6 +506,24 @@ export default {
 		/** AI 点餐助手（二期 RAG） */
 		goAiChat() {
 			uni.navigateTo({ url: '/pages/ai/chat' })
+		},
+		/**
+		 * 四期 T38：骑手配送入口显隐。
+		 * 登录用户静默调 /api/rider/profile 判身份，isRider=true 才显示入口；失败/未登录静默隐藏。
+		 */
+		async loadRiderEntry() {
+			this.riderEntryVisible = false
+			if (!getMember()) return
+			try {
+				const body = await request({ url: '/api/rider/profile' })
+				this.riderEntryVisible = !!(body.data && body.data.isRider)
+			} catch (e) {
+				// 静默隐藏（非骑手/接口异常都不展示入口）
+			}
+		},
+		/** 进骑手工作台（T38） */
+		goRider() {
+			uni.navigateTo({ url: '/pages/rider/index' })
 		},
 		/** 加购按钮（购物车在 T4 上线，本任务仅提示） */
 		onAddTapFallback(goods) {
