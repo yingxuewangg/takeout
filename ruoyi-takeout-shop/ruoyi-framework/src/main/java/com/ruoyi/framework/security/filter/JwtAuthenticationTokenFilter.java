@@ -31,6 +31,15 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException
     {
+        // 小程序端 /api/** 使用独立登录态（ApiLoginInterceptor，token 为 UUID 而非 JWT，
+        // SecurityConfig 已将 /api/** permitAll），若依 JWT 过滤器无需、也不能解析它，
+        // 否则会把 UUID 当 JWT 解析并抛出 "JWT strings must contain exactly 2 period characters" 噪声日志
+        String uri = request.getRequestURI();
+        if (uri != null && uri.startsWith("/api/"))
+        {
+            chain.doFilter(request, response);
+            return;
+        }
         LoginUser loginUser = tokenService.getLoginUser(request);
         if (StringUtils.isNotNull(loginUser) && StringUtils.isNull(SecurityUtils.getAuthentication()))
         {

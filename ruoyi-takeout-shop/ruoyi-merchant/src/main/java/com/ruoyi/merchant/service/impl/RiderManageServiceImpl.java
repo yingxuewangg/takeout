@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.merchant.domain.BizRider;
 import com.ruoyi.merchant.mapper.BizRiderMapper;
+import com.ruoyi.merchant.service.RiderApplyService;
 import com.ruoyi.merchant.service.RiderManageService;
 
 /**
@@ -25,6 +26,9 @@ public class RiderManageServiceImpl implements RiderManageService
 {
     @Autowired
     private BizRiderMapper riderMapper;
+
+    @Autowired
+    private RiderApplyService riderApplyService;
 
     @Override
     public IPage<BizRider> listRiders(String keyword, long pageNum, long pageSize)
@@ -45,7 +49,7 @@ public class RiderManageServiceImpl implements RiderManageService
     {
         if (memberId == null || memberId <= 0)
         {
-            throw new ServiceException("请填写正确的会员ID（小程序「我的」页可查看）");
+            throw new ServiceException("请填写正确的会员ID（会员可在小程序「配送工作台」提交申请，审核通过后自动绑定）");
         }
         if (StringUtils.isEmpty(riderName))
         {
@@ -74,6 +78,8 @@ public class RiderManageServiceImpl implements RiderManageService
             // 并发重复绑定由唯一索引兜底
             throw new ServiceException("该会员ID已绑定为骑手，无需重复绑定");
         }
+        // 若该会员有在小程序提交的待审核申请，同步标记为通过，避免重复审核
+        riderApplyService.markHandled(memberId, rider.getId());
     }
 
     @Override

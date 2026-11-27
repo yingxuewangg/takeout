@@ -13,15 +13,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.merchant.domain.BizRider;
+import com.ruoyi.merchant.domain.BizRiderApply;
+import com.ruoyi.merchant.service.RiderApplyService;
 import com.ruoyi.userapi.config.ApiMemberContext;
 import com.ruoyi.userapi.domain.vo.RiderOrderVo;
 import com.ruoyi.userapi.domain.vo.RiderPoolVo;
 import com.ruoyi.userapi.service.ApiRiderService;
 
 /**
- * 小程序骑手接口（四期 T36/T38）：全部需要会员登录态（不在 ApiWebConfig 白名单）。
+ * 小程序骑手接口（四期 T36/T38/T40）：全部需要会员登录态（不在 ApiWebConfig 白名单）。
  * 骑手身份 = 登录会员 member_id 命中 biz_rider（商家端绑定），非骑手访问业务接口统一报
  * 「您还不是骑手」；前端工作台先调 /profile 分流。
+ * T40：非骑手可通过 /apply 提交「申请成为骑手」，商家端审核通过后自动完成绑定。
  *
  * @author 阿婆干饭社
  */
@@ -32,8 +35,12 @@ public class ApiRiderController
     @Autowired
     private ApiRiderService apiRiderService;
 
+    @Autowired
+    private RiderApplyService riderApplyService;
+
     /**
-     * 骑手身份判定（工作台分流依据）：isRider=false 时前端展示非骑手提示
+     * 骑手身份判定（工作台分流依据）：isRider=false 时前端展示非骑手提示，
+     * 并附带最近一次申请（apply）供前端展示「审核中/被拒绝」状态。
      */
     @GetMapping("/profile")
     public AjaxResult profile()
@@ -43,7 +50,29 @@ public class ApiRiderController
         Map<String, Object> data = new HashMap<>();
         data.put("isRider", rider != null);
         data.put("rider", rider);
+        data.put("apply", rider == null ? riderApplyService.myLatest(memberId) : null);
         return AjaxResult.success(data);
+    }
+
+    /**
+     * 我的骑手申请（最近一次；无则返回 null）
+     */
+    @GetMapping("/apply")
+    public AjaxResult myApply()
+    {
+        Long memberId = ApiMemberContext.requireMemberId();
+        return AjaxResult.success(riderApplyService.myLatest(memberId));
+    }
+
+    /**
+     * 提交「申请成为骑手」：已是骑手会被拒绝；存在待审核申请则更新姓名/电话（幂等）
+     */
+    @PostMapping("/apply")
+    public AjaxResult apply(@RequestBody ApplyBody body)
+    {
+        Long memberId = ApiMemberContext.requireMemberId();
+        BizRiderApply apply = riderApplyService.submit(memberId, body.getRealName(), body.getPhone());
+        return AjaxResult.success("申请已提交，请等待商家审核", apply);
     }
 
     /**
@@ -111,5 +140,20 @@ public class ApiRiderController
         Long memberId = ApiMemberContext.requireMemberId();
         apiRiderService.reportLocation(memberId, body.getOrderId(), body.getLongitude(), body.getLatitude());
         return AjaxResult.success();
+    }
+
+    /**
+     * 骑手申请请求体（T40）
+     */
+    public static class ApplyBody
+    {
+        private String realName;
+        private String phone;
+
+        public String getRealName() { return realName; }
+        public void setRealName(String realName) { this.realName = realName; }
+
+        public String getPhone() { return phone; }
+        public void setPhone(String phone) { this.phone = phone; }
     }
 }

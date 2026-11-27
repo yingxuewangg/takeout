@@ -54,3 +54,58 @@ export function delRider(id: number): Promise<AjaxResult> {
     method: 'delete'
   })
 }
+/** 骑手申请（T40） */
+export interface RiderApplyRow {
+  id: number
+  /** 申请会员ID */
+  memberId: number
+  /** 申请人姓名 */
+  realName: string
+  /** 申请人电话 */
+  phone: string
+  /** 审核状态：0待审核 1已通过 2已拒绝 */
+  status: number
+  /** 审核备注/拒绝原因 */
+  auditRemark?: string
+  /** 通过后生成的骑手ID */
+  riderId?: number
+  /** 审核人 */
+  auditBy?: string
+  /** 审核时间 */
+  auditTime?: string
+  /** 提交时间 */
+  createTime: string
+}
+
+export interface RiderApplyQueryParams {
+  status?: number
+  keyword?: string
+  pageNum: number
+  pageSize: number
+}
+
+/** 骑手申请分页列表（status 为空查全部；keyword 模糊姓名/电话/会员ID） */
+export function listRiderApply(query: RiderApplyQueryParams): Promise<TableDataInfo<RiderApplyRow[]>> {
+  return request({
+    url: '/merchant/rider/apply/list',
+    method: 'get',
+    params: query
+  })
+}
+
+/** 审核通过（写入骑手绑定） */
+export function approveRiderApply(id: number): Promise<AjaxResult> {
+  return request({
+    url: '/merchant/rider/apply/' + id + '/approve',
+    method: 'put'
+  })
+}
+
+/** 审核拒绝（可填拒绝原因） */
+export function rejectRiderApply(id: number, remark?: string): Promise<AjaxResult> {
+  return request({
+    url: '/merchant/rider/apply/' + id + '/reject',
+    method: 'put',
+    data: { remark }
+  })
+}

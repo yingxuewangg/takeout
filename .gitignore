@@ -42,6 +42,10 @@ application-local.yml
 ruoyi-takeout-shop/sql/backup-t11-*.sql
 ruoyi-takeout-shop/sql/fix-t11-*.sql
 
+# ===== 设计稿与内部说明（不推公开仓库）=====
+/design-demos/
+/AGENTS.md
+
 # ===== 操作系统 =====
 .DS_Store
 Thumbs.db

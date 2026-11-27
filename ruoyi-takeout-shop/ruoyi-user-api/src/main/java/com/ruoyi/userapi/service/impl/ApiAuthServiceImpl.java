@@ -17,6 +17,7 @@ import com.ruoyi.userapi.domain.vo.LoginVo;
 import com.ruoyi.userapi.mapper.BizMemberMapper;
 import com.ruoyi.userapi.service.ApiAuthService;
 import com.ruoyi.userapi.service.WxApiClient;
+import com.ruoyi.userapi.util.FileUrlBuilder;
 
 /**
  * 小程序认证服务实现。
@@ -39,6 +40,9 @@ public class ApiAuthServiceImpl implements ApiAuthService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private FileUrlBuilder fileUrlBuilder;
 
     /**
      * 开发辅助开关：true 时 code 直接作为 openid（跳过微信接口），仅限本地开发调试，
@@ -88,7 +92,7 @@ public class ApiAuthServiceImpl implements ApiAuthService
         vo.setToken(token);
         vo.setMemberId(member.getId());
         vo.setNickname(member.getNickname());
-        vo.setAvatar(member.getAvatar());
+        vo.setAvatar(fileUrlBuilder.build(member.getAvatar()));
         vo.setPhone(member.getPhone());
         vo.setNewUser(newUser);
         return vo;

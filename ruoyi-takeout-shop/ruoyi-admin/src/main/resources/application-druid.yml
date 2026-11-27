@@ -6,8 +6,8 @@ spring:
         druid:
             # 主库数据源
             master:
-                # docker-compose 环境的 MySQL 映射到本机 13306（3306 常落在本机保留端口段被禁绑，见 docker-compose.yml）
-                url: jdbc:mysql://localhost:13306/takeout?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                # docker-compose 环境的 MySQL 映射到本机 3306（见 docker-compose.yml）
+                url: jdbc:mysql://localhost:3306/takeout?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
                 username: root
                 password: root
             # 从库数据源
