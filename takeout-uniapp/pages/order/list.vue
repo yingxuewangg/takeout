@@ -44,7 +44,7 @@
 						<view class="op-btn primary ap-press" @tap="goPay(o)">去支付</view>
 					</template>
 					<template v-else>
-						<!-- T20 评价提醒：已完成且未退款成功且未评价 → 去评价（带入订单首个商品） -->
+						<!-- T20 评价提醒：已完成且未退款成功且未评价 -> 去评价（带入订单首个商品） -->
 						<view
 							v-if="o.status === 5 && o.refundStatus !== 2 && !o.hasCommented && o.items && o.items.length"
 							class="op-btn primary ap-press"
@@ -64,12 +64,14 @@
 			</view>
 
 			<view v-if="!orders.length && !loading" class="ap-empty">
-				<text class="em">🧾</text>
+				<text class="em apx apx-receipt_long"></text>
 				{{ currentStatus === null ? '还没有订单，去下一单吧～' : '该状态下暂无订单' }}
 			</view>
 			<view v-if="loading" class="loading-tip">加载中...</view>
 			<view v-if="finished && orders.length" class="loading-tip">— 没有更多了 —</view>
 		</view>
+		<!-- 底部 tabbar -->
+		<app-tabbar active="order" />
 	</view>
 </template>
 
@@ -278,7 +280,7 @@ export default {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	padding-bottom: 40rpx;
+	padding-bottom: 160rpx;
 }
 
 .tab-bar {
@@ -332,7 +334,7 @@ export default {
 			&.unpaid { color: $ap-secondary; }
 			&.doing { color: $ap-primary; }
 			&.done { color: $ap-green; }
-			&.refund { color: #E57373; }
+			&.refund { color: $ap-accent; }
 			&.refunded { color: $ap-text-light; }
 		}
 	}

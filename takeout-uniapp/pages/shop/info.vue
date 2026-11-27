@@ -2,7 +2,7 @@
 	<view class="page">
 		<!-- 打烊提示条 -->
 		<view class="closed-banner" v-if="shop.businessStatus === 0">
-			pm 🌙 店铺已打烊，暂时无法接单
+			pm <text class="apx apx-nightlight"></text> 店铺已打烊，暂时无法接单
 		</view>
 
 		<!-- 店铺头卡 -->
@@ -13,13 +13,13 @@
 					{{ shop.businessStatus === 1 ? '营业中' : '已打烊' }}
 				</text>
 			</view>
-			<text class="notice" v-if="shop.notice">📣 {{ shop.notice }}</text>
+			<text class="notice" v-if="shop.notice"><text class="apx apx-campaign"></text> {{ shop.notice }}</text>
 		</view>
 
 		<!-- 信息卡 -->
 		<view class="info-card ap-card">
 			<view class="info-row" @tap="callShop" v-if="shop.phone">
-				<text class="icon">☎️</text>
+				<text class="icon apx apx-call"></text>
 				<view class="info-body">
 					<text class="info-label">商家电话</text>
 					<text class="info-value link">{{ shop.phone }}（点击拨打）</text>
@@ -27,21 +27,21 @@
 				<text class="arrow">›</text>
 			</view>
 			<view class="info-row" v-if="shop.businessHours">
-				<text class="icon">🕐</text>
+				<text class="icon apx apx-schedule"></text>
 				<view class="info-body">
 					<text class="info-label">营业时间</text>
 					<text class="info-value">{{ shop.businessHours }}</text>
 				</view>
 			</view>
 			<view class="info-row" v-if="shop.deliveryFee !== undefined">
-				<text class="icon">🛵</text>
+				<text class="icon apx apx-two_wheeler"></text>
 				<view class="info-body">
 					<text class="info-label">配送说明</text>
 					<text class="info-value">配送费 ¥{{ fix(shop.deliveryFee) }} · 起送价 ¥{{ fix(shop.minDeliveryAmount) }}</text>
 				</view>
 			</view>
 			<view class="info-row" v-if="shop.address">
-				<text class="icon">📍</text>
+				<text class="icon apx apx-location_on"></text>
 				<view class="info-body">
 					<text class="info-label">店铺位置</text>
 					<text class="info-value">{{ shop.address }}</text>

@@ -13,7 +13,7 @@
 		<scroll-view class="msg-list" scroll-y :scroll-into-view="scrollTarget" scroll-with-animation>
 			<!-- 欢迎区（无消息时） -->
 			<view v-if="!messages.length" class="welcome">
-				<text class="welcome-emoji">🍚</text>
+				<text class="welcome-emoji apx apx-rice_bowl"></text>
 				<text class="welcome-title">我是阿婆家的点餐助手</text>
 				<text class="welcome-sub">可以问我：菜品口味、食材用料、忌口建议、健康搭配…</text>
 				<view class="quick-list">
@@ -23,8 +23,8 @@
 
 			<!-- 消息气泡 -->
 			<view v-for="(m, i) in messages" :key="i" :id="'msg-' + i" :class="['msg-row', m.role === 'user' ? 'user' : 'assistant']">
-				<!-- 助手头像：用单码位 emoji（组合 emoji 如 🍚 在部分小程序运行时会被拆成两个字符显示） -->
-				<view v-if="m.role === 'assistant'" class="avatar">🍚</view>
+				<!-- 助手头像：用图标字体（此前 emoji 组合在部分小程序运行时会被拆成两个字符显示） -->
+				<view v-if="m.role === 'assistant'" class="avatar"><text class="apx apx-rice_bowl"></text></view>
 				<view class="bubble-wrap">
 					<view :class="['bubble', m.role === 'user' ? 'bubble-user' : 'bubble-assistant']">
 						<!-- 流式输出中且尚无内容：显示打字中动画 -->
@@ -38,7 +38,7 @@
 						<text v-for="(r, ri) in m.rejected" :key="ri" class="rejected-line">· {{ r.goodsName }}：{{ r.reason }}</text>
 					</view>
 				</view>
-				<view v-if="m.role === 'user'" class="avatar user-avatar">😊</view>
+				<view v-if="m.role === 'user'" class="avatar user-avatar"><text class="apx apx-sentiment_satisfied"></text></view>
 			</view>
 			<view class="list-bottom" id="list-bottom"></view>
 		</scroll-view>
@@ -48,7 +48,7 @@
 			<!-- 点单草稿卡片（吸底，确认前零写入购物车） -->
 			<view v-if="draft && draft.items && draft.items.length" class="draft-card">
 				<view class="draft-head">
-					<text class="draft-title">🧾 待确认菜品</text>
+					<text class="draft-title"><text class="apx apx-receipt_long"></text> 待确认菜品</text>
 					<text class="draft-clear ap-press" @tap="clearDraft">清空</text>
 				</view>
 				<view v-for="(it, di) in draft.items" :key="di" class="draft-item">
@@ -63,7 +63,7 @@
 			</view>
 			<view class="input-row">
 				<view :class="['mode-chip ap-press', orderMode ? 'on' : '']" @tap="toggleMode">
-					{{ orderMode ? '🛒 点单' : '💬 问答' }}
+					<text class="apx" :class="orderMode ? 'apx-shopping_cart' : 'apx-chat_bubble'"></text> {{ orderMode ? '点单' : '问答' }}
 				</view>
 				<input
 					class="input"
@@ -84,7 +84,7 @@
 			<view class="session-panel">
 				<view class="panel-head">
 					<text class="panel-title">历史对话</text>
-					<text class="close" @tap="showSessions = false">✕</text>
+					<text class="close apx apx-close" @tap="showSessions = false"></text>
 				</view>
 				<scroll-view scroll-y class="panel-body">
 					<view
@@ -97,7 +97,7 @@
 						<text class="s-meta">{{ s.messageCount || 0 }} 条 · {{ (s.lastActiveTime || '').slice(0, 16) }}</text>
 					</view>
 					<view v-if="!sessions.length" class="ap-empty">
-						<text class="em">💬</text>
+						<text class="em apx apx-chat_bubble"></text>
 						还没有历史对话
 					</view>
 				</scroll-view>
@@ -516,14 +516,14 @@ export default {
 .rejected {
 	margin-top: 10rpx;
 	padding: 10rpx 16rpx;
-	background-color: rgba(255, 112, 67, 0.08);
+	background-color: rgba(176, 137, 104, 0.08);
 	border-radius: $ap-radius;
 
 	.rejected-line {
 		display: block;
 		font-size: 22rpx;
 		line-height: 1.6;
-		color: #E2554D;
+		color: $ap-accent;
 	}
 }
 
@@ -534,7 +534,7 @@ export default {
 	padding: 16rpx 24rpx;
 	padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
 	background-color: $ap-card;
-	box-shadow: 0 -4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 -4rpx 16rpx rgba(176, 137, 104, 0.08);
 
 	.input-row {
 		display: flex;

@@ -2,13 +2,13 @@
 	<view class="page">
 		<!-- 堂食防御：无配送信息 -->
 		<view v-if="loaded && track.deliveryType === 1" class="card center-card">
-			<text class="em">🍽️</text>
+			<text class="em apx apx-restaurant"></text>
 			<text class="tip">堂食订单无配送信息</text>
 		</view>
 
 		<!-- 加载失败/无数据 -->
 		<view v-else-if="loaded && !track.orderId" class="card center-card">
-			<text class="em">🚫</text>
+			<text class="em apx apx-block"></text>
 			<text class="tip">配送信息加载失败</text>
 			<text class="sub">{{ loadError }}</text>
 		</view>
@@ -35,16 +35,16 @@
 				/>
 			</view>
 			<view class="warn" v-if="track.status === 4 && track.rider && !track.rider.location">
-				⚠️ 骑手位置暂不可用（开启小程序后会在下次配送时更新）
+				<text class="apx apx-warning"></text> 骑手位置暂不可用（开启小程序后会在下次配送时更新）
 			</view>
 			<view class="warn" v-if="track.status === 4 && track.rider && track.rider.location && track.rider.location.source === 'database'">
-				⚠️ 骑手实时位置暂未更新，展示为最近上报位置
+				<text class="apx apx-warning"></text> 骑手实时位置暂未更新，展示为最近上报位置
 			</view>
 
 			<!-- 收货信息 -->
 			<view class="card" v-if="track.destination">
 				<text class="label">收货信息</text>
-				<text class="line">📍 {{ track.destination.addressText }}</text>
+				<text class="line"><text class="apx apx-location_on"></text> {{ track.destination.addressText }}</text>
 				<text class="line">{{ track.destination.contactName }} {{ track.destination.contactPhone }}</text>
 			</view>
 
@@ -115,7 +115,7 @@ export default {
 			let id = 1
 			if (this.shopPoint) {
 				list.push({ id: id++, ...this.shopPoint, iconPath: '/static/logo.png', width: 26, height: 26,
-					label: { content: '店', color: '#ffffff', bgColor: '#2456C7', borderRadius: 8, padding: 4, fontSize: 11, anchorX: -8, anchorY: -34 } })
+					label: { content: '店', color: '#ffffff', bgColor: '#3F7A4E', borderRadius: 8, padding: 4, fontSize: 11, anchorX: -8, anchorY: -34 } })
 			}
 			if (this.destPoint) {
 				list.push({ id: id++, ...this.destPoint, iconPath: '/static/logo.png', width: 26, height: 26,
@@ -123,11 +123,11 @@ export default {
 			}
 			if (this.riderPoint) {
 				list.push({ id: id++, ...this.riderPoint, iconPath: '/static/logo.png', width: 30, height: 30,
-					label: { content: '骑手', color: '#ffffff', bgColor: '#FF7043', borderRadius: 8, padding: 4, fontSize: 11, anchorX: -16, anchorY: -36 } })
+					label: { content: '骑手', color: '#ffffff', bgColor: '#E2603F', borderRadius: 8, padding: 4, fontSize: 11, anchorX: -16, anchorY: -36 } })
 			}
 			return list
 		},
-		/** 时间线步骤（T37 接口字段 → 展示序列） */
+		/** 时间线步骤（T37 接口字段 -> 展示序列） */
 		timelineSteps() {
 			const t = this.track.timeline || {}
 			return [
@@ -202,7 +202,7 @@ export default {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background-color: #fff6ec;
+	background-color: $ap-bg;
 	padding: 24rpx;
 	box-sizing: border-box;
 }
@@ -212,20 +212,20 @@ export default {
 	border-radius: 24rpx;
 	padding: 28rpx 32rpx;
 	margin-bottom: 24rpx;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 
 	.status {
 		display: block;
 		font-size: 34rpx;
 		font-weight: 600;
-		color: #4a3728;
+		color: $ap-text;
 	}
 
 	.sub {
 		display: block;
 		margin-top: 10rpx;
 		font-size: 26rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 }
 
@@ -233,7 +233,7 @@ export default {
 	border-radius: 24rpx;
 	overflow: hidden;
 	margin-bottom: 24rpx;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 
 	.map {
 		width: 100%;
@@ -255,7 +255,7 @@ export default {
 	border-radius: 24rpx;
 	padding: 24rpx;
 	margin-bottom: 24rpx;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 }
 
 .center-card {
@@ -272,14 +272,14 @@ export default {
 		display: block;
 		font-size: 32rpx;
 		font-weight: 600;
-		color: #4a3728;
+		color: $ap-text;
 		margin-bottom: 12rpx;
 	}
 
 	.sub {
 		display: block;
 		font-size: 24rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 }
 
@@ -287,14 +287,14 @@ export default {
 	display: block;
 	font-size: 28rpx;
 	font-weight: 600;
-	color: #4a3728;
+	color: $ap-text;
 	margin-bottom: 16rpx;
 }
 
 .line {
 	display: block;
 	font-size: 26rpx;
-	color: #4a3728;
+	color: $ap-text;
 	line-height: 1.7;
 }
 
@@ -312,26 +312,26 @@ export default {
 	.tl-name {
 		flex: 1;
 		font-size: 26rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 
 	.tl-time {
 		font-size: 24rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 
 	&.done {
 		.dot {
-			color: #ff7043;
+			color: $ap-primary;
 		}
 
 		.tl-name {
-			color: #4a3728;
+			color: $ap-text;
 			font-weight: 500;
 		}
 
 		.tl-time {
-			color: #ff7043;
+			color: $ap-primary;
 		}
 	}
 }

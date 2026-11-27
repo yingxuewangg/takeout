@@ -11,7 +11,7 @@
 				<text class="amount-sub">原路退回（模拟）· 含配送费 ¥{{ fix(order.deliveryFee) }}</text>
 			</view>
 			<view class="contact" @tap="callShop" v-if="shopPhone">
-				<text class="contact-icon">☎️</text>
+				<text class="contact-icon apx apx-call"></text>
 				<text class="contact-text">联系商家</text>
 			</view>
 		</view>
@@ -40,10 +40,10 @@
 			<view class="image-grid">
 				<view v-for="(img, i) in images" :key="i" class="image-item">
 					<image class="preview" :src="BASE_URL + img" mode="aspectFill" @tap="previewImage(i)" />
-					<view class="remove" @tap="images.splice(i, 1)">✕</view>
+					<view class="remove" @tap="images.splice(i, 1)"><text class="apx apx-close"></text></view>
 				</view>
 				<view v-if="images.length < 5" class="add-image ap-press" @tap="addImages">
-					<text class="add-icon">📷</text>
+					<text class="add-icon apx apx-photo_camera"></text>
 					<text class="add-text">上传</text>
 				</view>
 			</view>

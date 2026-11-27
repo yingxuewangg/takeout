@@ -1,7 +1,7 @@
 <template>
-	<view class="cart-bar">
+	<view class="cart-bar" :class="{ raised: raised }">
 		<view class="cart-entry ap-press" @tap="$emit('goCart')">
-			<view class="cart-icon">🛒</view>
+			<view class="cart-icon"><text class="apx apx-shopping_cart"></text></view>
 			<!-- 角标：数量变化时弹跳（微交互） -->
 			<view v-if="count > 0" :class="['badge', bounce ? 'bounce' : '']">{{ count > 99 ? '99+' : count }}</view>
 		</view>
@@ -46,6 +46,11 @@ export default {
 		tip: {
 			type: String,
 			default: ''
+		},
+		// 抬高（有底部 tabbar 时浮在其上）
+		raised: {
+			type: Boolean,
+			default: false
 		}
 	},
 	data() {
@@ -95,12 +100,17 @@ export default {
 	box-shadow: $ap-shadow-deep;
 	z-index: 90;
 
+	/* 有底部 tabbar 时抬高 */
+	&.raised {
+		bottom: calc(128rpx + env(safe-area-inset-bottom));
+	}
+
 	.cart-entry {
 		position: relative;
 		width: 96rpx;
 		height: 96rpx;
 		margin: -30rpx 0 0 16rpx;
-		background-color: $ap-text;
+		background-color: $ap-primary;
 		border-radius: 50%;
 		display: flex;
 		align-items: center;
@@ -120,9 +130,9 @@ export default {
 			padding: 0 8rpx;
 			text-align: center;
 			font-size: 20rpx;
-			color: $ap-text;
+			color: #FFFFFF;
 			font-weight: 700;
-			background-color: $ap-secondary;
+			background-color: $ap-accent;
 			border-radius: $ap-radius-pill;
 		}
 
@@ -162,8 +172,8 @@ export default {
 		padding: 0 44rpx;
 		font-size: 28rpx;
 		font-weight: 700;
-		color: #FFFFFF;
-		background-color: $ap-primary;
+		color: #4A3608;
+		background-color: $ap-secondary;
 		border-radius: $ap-radius-pill;
 
 		&.disabled {

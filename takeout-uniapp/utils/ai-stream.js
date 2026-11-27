@@ -58,7 +58,7 @@ export function streamChat({ question, sessionNo, onDelta, onStart, onDone }) {
 			}
 		})
 
-		// 分块回调：累积 → 按空行切分完整事件 → 解析 data 行
+		// 分块回调：累积 -> 按空行切分完整事件 -> 解析 data 行
 		if (task && typeof task.onChunkReceived === 'function') {
 			task.onChunkReceived((res) => {
 				try {
@@ -122,7 +122,7 @@ export function streamChat({ question, sessionNo, onDelta, onStart, onDone }) {
 	}
 }
 
-/** ArrayBuffer / 字符串 → 文本（SSE 为 UTF-8，需正确处理中文） */
+/** ArrayBuffer / 字符串 -> 文本（SSE 为 UTF-8，需正确处理中文） */
 function decodeChunk(data) {
 	if (typeof data === 'string') return data
 	if (data instanceof ArrayBuffer) {

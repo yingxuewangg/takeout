@@ -30,16 +30,16 @@
 			</view>
 			<view v-for="(c, i) in commentPreview" :key="c.id" class="comment-line">
 				<text class="comment-nick">{{ c.nickname }}</text>
-				<text class="comment-star">{{ '★'.repeat(c.score) }}</text>
+				<text class="comment-star"><text v-for="n in 5" :key="n" class="apx apx-star" :style="{ color: n <= c.score ? '#F2C56B' : '#E4DACB' }"></text></text>
 				<text class="comment-content">{{ c.content }}</text>
 			</view>
 			<text class="comments-tip" v-if="!commentPreview.length">暂无留言～购买过的用户可以发布留言</text>
 		</view>
 
-		<!-- 底部操作栏：收藏❤ + 售罄置灰/正常可打开规格口味弹窗 -->
+		<!-- 底部操作栏：收藏 + 售罄置灰/正常可打开规格口味弹窗 -->
 		<view class="action-bar">
 			<!-- T20 收藏切换（未登录点击时引导登录） -->
-			<view class="fav-btn ap-press" @tap="toggleFav">{{ favorited ? '❤️' : '🤍' }}</view>
+			<view class="fav-btn ap-press" @tap="toggleFav"><text class="heart apx apx-favorite" :style="{ color: favorited ? '#E2603F' : '#CFC4B4' }"></text></view>
 			<view
 				v-if="isSoldOut"
 				class="action-btn disabled"
@@ -61,7 +61,7 @@
 							<text class="price">{{ computedPrice }}</text>
 						</view>
 					</view>
-					<text class="close" @tap="showSelector = false">✕</text>
+					<text class="close apx apx-close" @tap="showSelector = false"></text>
 				</view>
 
 				<scroll-view scroll-y class="selector-body">
@@ -182,7 +182,7 @@ export default {
 		this.loadFavStatus()
 	},
 	methods: {
-		/** T20 收藏状态（未登录静默跳过，显示空心❤） */
+		/** T20 收藏状态（未登录静默跳过，显示空心心形） */
 		async loadFavStatus() {
 			if (!getMember()) {
 				this.favorited = false
@@ -509,7 +509,7 @@ export default {
 	padding: 20rpx 32rpx;
 	padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
 	background-color: $ap-card;
-	box-shadow: 0 -4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 -4rpx 16rpx rgba(176, 137, 104, 0.08);
 
 	/* T20 收藏按钮（动作栏左侧） */
 	.fav-btn {

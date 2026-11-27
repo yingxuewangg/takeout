@@ -23,7 +23,7 @@ export async function getMapKey() {
 }
 
 /**
- * 坐标 → 省市区 + 推荐详址（GCJ-02）。
+ * 坐标 -> 省市区 + 推荐详址（GCJ-02）。
  * @returns {Promise<{province, city, district, detail}>}
  */
 export function reverseGeocode(key, latitude, longitude) {

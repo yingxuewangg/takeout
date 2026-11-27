@@ -2,16 +2,41 @@
 	<view class="page">
 		<!-- 身份校验中 -->
 		<view v-if="!checked" class="center-tip">
-			<text class="em">🛵</text>
+			<text class="em apx apx-two_wheeler"></text>
 			<text>正在校验骑手身份…</text>
 		</view>
 
-		<!-- 非骑手（T38：访问不炸，提示并返回） -->
+		<!-- 非骑手：展示申请入口/审核状态（T40） -->
 		<view v-else-if="!isRider" class="card center-card">
-			<text class="em">🚫</text>
+			<text class="em apx apx-block"></text>
 			<text class="tip">您还不是骑手</text>
-			<text class="sub">商家在管理端「骑手管理」绑定您的会员ID后，即可进入配送工作台</text>
-			<view class="op main ap-press back-btn" @tap="goBack">返回</view>
+
+			<!-- 审核中 -->
+			<template v-if="apply && apply.status === 0">
+				<text class="sub">您的骑手申请正在审核中，请耐心等待商家审核～</text>
+				<view class="pending-badge">审核中</view>
+			</template>
+
+			<!-- 已拒绝：显示原因，可重新申请 -->
+			<template v-else>
+				<text class="sub" v-if="apply && apply.status === 2 && apply.auditRemark">申请未通过：{{ apply.auditRemark }}，可修改后重新申请</text>
+				<text class="sub" v-else-if="apply && apply.status === 2">申请未通过，可修改后重新申请</text>
+				<text class="sub" v-else>填写信息提交申请，商家审核通过后即可进入配送工作台</text>
+
+				<view class="apply-form">
+					<view class="field">
+						<text class="label">姓名</text>
+						<input class="input" v-model="applyForm.realName" placeholder="请输入真实姓名" maxlength="32" />
+					</view>
+					<view class="field">
+						<text class="label">电话</text>
+						<input class="input" v-model="applyForm.phone" type="number" placeholder="请输入联系电话（选填）" maxlength="20" />
+					</view>
+					<view class="op main ap-press apply-btn" @tap="submitApply">{{ submitting ? '提交中…' : '提交申请' }}</view>
+				</view>
+			</template>
+
+			<view class="op back-btn" @tap="goBack">返回</view>
 		</view>
 
 		<!-- 工作台 -->
@@ -19,7 +44,7 @@
 			<!-- 骑手信息头 -->
 			<view class="head">
 				<view class="head-left">
-					<text class="rider-name">🛵 {{ rider.riderName }}</text>
+					<text class="rider-name"><text class="apx apx-two_wheeler"></text> {{ rider.riderName }}</text>
 					<text class="rider-state">{{ rider.accepting === 1 ? '接单中' : '已暂停接单（请联系商家开启）' }}</text>
 				</view>
 				<text class="report-state">{{ reportStatusText }}</text>
@@ -34,11 +59,11 @@
 				</view>
 				<view class="goods">{{ o.goodsSummary }}</view>
 				<view class="addr">
-					<text class="addr-line">📍 {{ o.addressText || '（无地址快照）' }}</text>
+					<text class="addr-line"><text class="apx apx-location_on"></text> {{ o.addressText || '（无地址快照）' }}</text>
 					<text class="addr-line">{{ o.contactName }} {{ o.contactPhone }}</text>
 				</view>
 				<view class="ops">
-					<view class="op phone" v-if="o.contactPhone" @tap="callUser(o)">📞 联系用户</view>
+					<view class="op phone" v-if="o.contactPhone" @tap="callUser(o)"><text class="apx apx-call"></text> 联系用户</view>
 					<view class="op main ap-press" v-if="o.status === 3" @tap="pickup(o)">确认取餐</view>
 					<view class="op main ap-press" v-else @tap="deliver(o)">确认送达</view>
 				</view>
@@ -49,7 +74,7 @@
 			<!-- 抢单大厅 -->
 			<view class="section-title">
 				<text>抢单大厅</text>
-				<text class="refresh" @tap="loadPool">🔄 刷新</text>
+				<text class="refresh" @tap="loadPool"><text class="apx apx-refresh"></text> 刷新</text>
 			</view>
 			<view class="card" v-for="p in pool" :key="p.orderId">
 				<view class="row1">
@@ -58,11 +83,11 @@
 				</view>
 				<view class="goods">{{ p.goodsSummary }}</view>
 				<view class="addr">
-					<text class="addr-line">📍 {{ p.addressText || '（无地址快照）' }}</text>
+					<text class="addr-line"><text class="apx apx-location_on"></text> {{ p.addressText || '（无地址快照）' }}</text>
 					<text class="addr-line">{{ p.contactName }} {{ p.contactPhone }}</text>
 				</view>
 				<view class="ops">
-					<view class="op main ap-press" @tap="grab(p)">⚡ 抢单</view>
+					<view class="op main ap-press" @tap="grab(p)"><text class="apx apx-bolt"></text> 抢单</view>
 				</view>
 			</view>
 			<view v-if="!pool.length" class="empty">暂无可抢订单，商家出餐后自动进入大厅</view>
@@ -71,7 +96,7 @@
 </template>
 
 <script>
-import { request } from '@/utils/request'
+import { request, getMember } from '@/utils/request'
 
 export default {
 	data() {
@@ -79,6 +104,11 @@ export default {
 			checked: false,
 			isRider: false,
 			rider: null,
+			/** 最近一次骑手申请（T40：0待审核 1已通过 2已拒绝） */
+			apply: null,
+			/** 申请表单 */
+			applyForm: { realName: '', phone: '' },
+			submitting: false,
 			/** 进行中配送（状态 3 待取餐 / 4 配送中） */
 			ongoing: [],
 			/** 抢单大厅（status=3 未分配外卖单） */
@@ -107,15 +137,49 @@ export default {
 				const data = body.data || {}
 				this.isRider = !!data.isRider
 				this.rider = data.rider || null
+				this.apply = data.apply || null
 			} catch (e) {
 				this.isRider = false
 				this.rider = null
+				this.apply = null
 				uni.showToast({ title: e.message || '身份校验失败', icon: 'none' })
 			}
 			this.checked = true
 			if (this.isRider) {
 				this.loadOngoing()
 				this.loadPool()
+			} else {
+				this.prefillApply()
+			}
+		},
+		/** 预填申请表单：优先最近一次申请，其次会员资料 */
+		prefillApply() {
+			const last = this.apply || {}
+			const member = getMember() || {}
+			if (!this.applyForm.realName && last.realName) this.applyForm.realName = last.realName
+			if (!this.applyForm.phone) this.applyForm.phone = last.phone || member.phone || ''
+		},
+		/** 提交「申请成为骑手」（T40） */
+		async submitApply() {
+			if (this.submitting) return
+			const realName = (this.applyForm.realName || '').trim()
+			if (!realName) {
+				uni.showToast({ title: '请填写姓名', icon: 'none' })
+				return
+			}
+			this.submitting = true
+			try {
+				const body = await request({
+					url: '/api/rider/apply',
+					method: 'POST',
+					data: { realName: realName, phone: (this.applyForm.phone || '').trim() }
+				})
+				this.apply = body.data || this.apply
+				uni.showToast({ title: '申请已提交，请等待审核', icon: 'success' })
+			} catch (e) {
+				uni.showToast({ title: e.message || '提交失败，请稍后重试', icon: 'none' })
+			} finally {
+				this.submitting = false
 			}
 		},
 		async loadOngoing() {
@@ -241,7 +305,7 @@ export default {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background-color: #fff6ec;
+	background-color: $ap-bg;
 	padding: 24rpx 24rpx 48rpx;
 	box-sizing: border-box;
 }
@@ -250,7 +314,7 @@ export default {
 	padding: 200rpx 0;
 	text-align: center;
 	font-size: 28rpx;
-	color: #a89888;
+	color: $ap-text-light;
 
 	.em {
 		display: block;
@@ -267,25 +331,25 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 
 	.rider-name {
 		display: block;
 		font-size: 32rpx;
 		font-weight: 600;
-		color: #4a3728;
+		color: $ap-text;
 	}
 
 	.rider-state {
 		display: block;
 		margin-top: 8rpx;
 		font-size: 24rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 
 	.report-state {
 		font-size: 22rpx;
-		color: #ff7043;
+		color: $ap-primary;
 		max-width: 260rpx;
 		text-align: right;
 	}
@@ -298,12 +362,12 @@ export default {
 	margin: 24rpx 8rpx 16rpx;
 	font-size: 30rpx;
 	font-weight: 600;
-	color: #4a3728;
+	color: $ap-text;
 
 	.refresh {
 		font-size: 24rpx;
 		font-weight: 400;
-		color: #2456c7;
+		color: #3F7A4E;
 	}
 }
 
@@ -312,7 +376,7 @@ export default {
 	border-radius: 24rpx;
 	padding: 24rpx;
 	margin-bottom: 20rpx;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 }
 
 .center-card {
@@ -329,14 +393,14 @@ export default {
 		display: block;
 		font-size: 32rpx;
 		font-weight: 600;
-		color: #4a3728;
+		color: $ap-text;
 		margin-bottom: 12rpx;
 	}
 
 	.sub {
 		display: block;
 		font-size: 24rpx;
-		color: #a89888;
+		color: $ap-text-light;
 		line-height: 1.6;
 		margin-bottom: 32rpx;
 	}
@@ -344,6 +408,49 @@ export default {
 	.back-btn {
 		width: 320rpx;
 		margin: 0 auto;
+	}
+
+	.apply-form {
+		margin-bottom: 24rpx;
+		text-align: left;
+
+		.field {
+			display: flex;
+			align-items: center;
+			background-color: #F8F4EC;
+			border-radius: 16rpx;
+			padding: 18rpx 24rpx;
+			margin-bottom: 16rpx;
+
+			.label {
+				width: 100rpx;
+				font-size: 26rpx;
+				color: $ap-text;
+				flex-shrink: 0;
+			}
+
+			.input {
+				flex: 1;
+				height: 48rpx;
+				font-size: 26rpx;
+				color: $ap-text;
+			}
+		}
+	}
+
+	.apply-btn {
+		width: 100%;
+		margin-top: 8rpx;
+	}
+
+	.pending-badge {
+		display: inline-block;
+		padding: 10rpx 36rpx;
+		border-radius: 999rpx;
+		background-color: #fff4dc;
+		color: #9a6a2a;
+		font-size: 26rpx;
+		margin-bottom: 24rpx;
 	}
 }
 
@@ -371,25 +478,25 @@ export default {
 	.pay {
 		font-size: 30rpx;
 		font-weight: 600;
-		color: #ff7043;
+		color: $ap-primary;
 
 		.fee {
 			font-size: 22rpx;
 			font-weight: 400;
-			color: #a89888;
+			color: $ap-text-light;
 		}
 	}
 
 	.dist {
 		font-size: 22rpx;
-		color: #2456c7;
+		color: #3F7A4E;
 	}
 }
 
 .goods {
 	margin-top: 14rpx;
 	font-size: 26rpx;
-	color: #4a3728;
+	color: $ap-text;
 	line-height: 1.5;
 }
 
@@ -399,7 +506,7 @@ export default {
 	.addr-line {
 		display: block;
 		font-size: 26rpx;
-		color: #4a3728;
+		color: $ap-text;
 		line-height: 1.6;
 	}
 }
@@ -419,14 +526,14 @@ export default {
 		font-size: 26rpx;
 
 		&.phone {
-			color: #2456c7;
+			color: #3F7A4E;
 			background-color: #e8effc;
 		}
 
 		&.main {
 			color: #ffffff;
-			background-color: #ff7043;
-			box-shadow: 0 6rpx 16rpx rgba(255, 112, 67, 0.3);
+			background-color: $ap-primary;
+			box-shadow: 0 6rpx 16rpx rgba(176, 137, 104, 0.3);
 		}
 	}
 }
@@ -434,13 +541,13 @@ export default {
 .report-tip {
 	margin-top: 12rpx;
 	font-size: 22rpx;
-	color: #a89888;
+	color: $ap-text-light;
 }
 
 .empty {
 	padding: 40rpx 0 60rpx;
 	text-align: center;
 	font-size: 26rpx;
-	color: #a89888;
+	color: $ap-text-light;
 }
 </style>

@@ -10,6 +10,8 @@
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "阿婆干饭社",
+				"navigationBarBackgroundColor": "#FFF7EC",
+				"navigationBarTextStyle": "black",
 				"enablePullDownRefresh": true,
 				"onReachBottomDistance": 100
 			}
@@ -42,7 +44,7 @@
 			"path": "pages/pay/result",
 			"style": {
 				"navigationBarTitleText": "支付成功",
-				"navigationBarBackgroundColor": "#FFF6EC",
+				"navigationBarBackgroundColor": "#FFF7EC",
 				"navigationBarTextStyle": "black"
 			}
 		},
@@ -81,8 +83,8 @@
 			"path": "pages/ai/chat",
 			"style": {
 				"navigationBarTitleText": "问问阿婆",
-				"navigationBarBackgroundColor": "#FF7043",
-				"navigationBarTextStyle": "white"
+				"navigationBarBackgroundColor": "#FFF7EC",
+				"navigationBarTextStyle": "black"
 			}
 		},
 		{
@@ -108,13 +110,30 @@
 			"style": {
 				"navigationBarTitleText": "配送追踪"
 			}
+		},
+		{
+			"path": "pages/me/me",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationBarBackgroundColor": "#FFF7EC",
+				"navigationBarTextStyle": "black"
+			}
+		},
+		{
+			"path": "pages/login/welcome",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "black",
+				"backgroundColor": "#FFF7EC",
+				"disableScroll": true
+			}
 		}
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "white",
+		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "阿婆干饭社",
-		"navigationBarBackgroundColor": "#FF7043",
-		"backgroundColor": "#FFF6EC"
+		"navigationBarBackgroundColor": "#FFF7EC",
+		"backgroundColor": "#FFF7EC"
 	},
 	"uniIdRouter": {}
 }

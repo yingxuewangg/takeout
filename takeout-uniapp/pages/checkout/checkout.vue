@@ -3,13 +3,13 @@
 		<!-- 履约方式切换（与首页联动，存本地） -->
 		<view class="dining-card ap-card">
 			<view class="dining-switch">
-				<view :class="['opt ap-press', deliveryType === 1 ? 'active' : '']" @tap="switchType(1)">🍜 堂食</view>
-				<view :class="['opt ap-press', deliveryType === 2 ? 'active' : '']" @tap="switchType(2)">🛵 外卖配送</view>
+				<view :class="['opt ap-press', deliveryType === 1 ? 'active' : '']" @tap="switchType(1)"><text class="apx apx-ramen_dining"></text> 堂食</view>
+				<view :class="['opt ap-press', deliveryType === 2 ? 'active' : '']" @tap="switchType(2)"><text class="apx apx-two_wheeler"></text> 外卖配送</view>
 			</view>
 			<!-- 堂食：桌号 -->
 			<view v-if="deliveryType === 1" class="table-row" @tap="editTableNo">
 				<text class="label">桌号</text>
-				<text :class="['value', tableNo ? '' : 'placeholder']">{{ tableNo ? tableNo + ' 号桌' : '点击选择' }} ✏️</text>
+				<text :class="['value', tableNo ? '' : 'placeholder']">{{ tableNo ? tableNo + ' 号桌' : '点击选择' }} <text class="apx apx-edit"></text></text>
 			</view>
 			<!-- 外卖：收货地址（点击打开地址选择弹层） -->
 			<view v-else class="addr-row">
@@ -103,7 +103,7 @@
 			<view class="address-picker">
 				<view class="picker-head">
 					<text class="picker-title">选择收货地址</text>
-					<text class="close" @tap="showAddressPicker = false">✕</text>
+					<text class="close apx apx-close" @tap="showAddressPicker = false"></text>
 				</view>
 				<scroll-view scroll-y class="picker-body">
 					<view
@@ -125,7 +125,7 @@
 						</view>
 					</view>
 					<view v-if="!addressList.length" class="ap-empty">
-						<text class="em">🏠</text>
+						<text class="em apx apx-home"></text>
 						还没有收货地址
 					</view>
 				</scroll-view>
@@ -140,7 +140,7 @@
 			<view class="address-form">
 				<view class="picker-head">
 					<text class="picker-title">{{ form.id ? '编辑地址' : '新增地址' }}</text>
-					<text class="close" @tap="showAddressForm = false">✕</text>
+					<text class="close apx apx-close" @tap="showAddressForm = false"></text>
 				</view>
 				<view class="form-body">
 					<view class="form-row">
@@ -165,7 +165,7 @@
 					</view>
 					<view class="form-row">
 						<text class="label">设为默认</text>
-						<switch :checked="form.isDefault === 1" color="#FF7043" @change="form.isDefault = $event.detail.value ? 1 : 0" />
+						<switch :checked="form.isDefault === 1" color="#3F7A4E" @change="form.isDefault = $event.detail.value ? 1 : 0" />
 					</view>
 				</view>
 				<view class="picker-foot">
@@ -388,7 +388,7 @@ export default {
 				}
 			})
 		},
-		/** 提交订单：创建订单（防重锁/打烊/失效项/起送价等由后端二次校验）→ 跳收银台 */
+		/** 提交订单：创建订单（防重锁/打烊/失效项/起送价等由后端二次校验）-> 跳收银台 */
 		async submitOrder() {
 			if (!this.canSubmit) {
 				uni.showToast({ title: this.tipText || '暂时不能提交', icon: 'none' })
@@ -811,7 +811,7 @@ export default {
 					color: $ap-text-light;
 
 					&.danger {
-						color: #E57373;
+						color: $ap-accent;
 					}
 				}
 			}

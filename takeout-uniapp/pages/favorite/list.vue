@@ -20,8 +20,8 @@
 			</view>
 		</view>
 		<view v-if="!favoriteList.length && !loading" class="ap-empty">
-			<text class="em">💔</text>
-			还没有收藏的菜品，去菜单页点❤收藏吧～
+			<text class="em apx apx-heart_broken"></text>
+			还没有收藏的菜品，去菜单页点<text class="apx apx-favorite" style="color:#E2603F"></text>收藏吧～
 		</view>
 		<view v-if="favoriteList.length && !finished" class="load-more" @tap="loadMore">
 			{{ loading ? '加载中...' : '加载更多' }}
@@ -121,7 +121,7 @@ export default {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background-color: #fff6ec;
+	background-color: $ap-bg;
 	padding: 24rpx;
 	box-sizing: border-box;
 }
@@ -144,7 +144,7 @@ export default {
 		height: 160rpx;
 		border-radius: 16rpx;
 		flex-shrink: 0;
-		background-color: #fff6ec;
+		background-color: $ap-bg;
 	}
 
 	.info {
@@ -161,7 +161,7 @@ export default {
 			.name {
 				font-size: 30rpx;
 				font-weight: 700;
-				color: #4a3728;
+				color: $ap-text;
 				overflow: hidden;
 				text-overflow: ellipsis;
 				white-space: nowrap;
@@ -172,13 +172,13 @@ export default {
 				padding: 2rpx 14rpx;
 				font-size: 20rpx;
 				color: #ffffff;
-				background-color: #a89888;
+				background-color: $ap-text-light;
 				border-radius: 999rpx;
 				flex-shrink: 0;
 
 				&.soldout {
-					background-color: #ffc53d;
-					color: #4a3728;
+					background-color: $ap-secondary;
+					color: $ap-text;
 				}
 			}
 		}
@@ -186,7 +186,7 @@ export default {
 		.desc {
 			margin-top: 8rpx;
 			font-size: 24rpx;
-			color: #a89888;
+			color: $ap-text-light;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -201,7 +201,7 @@ export default {
 			.price {
 				font-size: 34rpx;
 				font-weight: 700;
-				color: #ff7043;
+				color: $ap-primary;
 			}
 
 			.actions {
@@ -215,13 +215,13 @@ export default {
 					padding: 8rpx 24rpx;
 
 					&.danger {
-						color: #f56c6c;
-						border: 1rpx solid #f56c6c;
+						color: $ap-accent;
+						border: 1rpx solid $ap-accent;
 					}
 
 					&.primary {
 						color: #ffffff;
-						background-color: #ff7043;
+						background-color: $ap-primary;
 					}
 				}
 			}
@@ -233,7 +233,7 @@ export default {
 	padding: 160rpx 0;
 	text-align: center;
 	font-size: 26rpx;
-	color: #a89888;
+	color: $ap-text-light;
 
 	.em {
 		display: block;
@@ -246,6 +246,6 @@ export default {
 	text-align: center;
 	padding: 20rpx;
 	font-size: 24rpx;
-	color: #a89888;
+	color: $ap-text-light;
 }
 </style>

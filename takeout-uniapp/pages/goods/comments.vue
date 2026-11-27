@@ -10,7 +10,7 @@
 				<text class="count">{{ stats.count || 0 }} 条留言</text>
 				<text class="tip">仅购买过的用户可留言</text>
 			</view>
-			<view class="write-btn ap-press" @tap="openWrite">✍️ 写留言</view>
+			<view class="write-btn ap-press" @tap="openWrite"><text class="apx apx-edit_note"></text> 写留言</view>
 		</view>
 
 		<!-- 留言列表 -->
@@ -20,7 +20,7 @@
 				<view class="head-info">
 					<text class="nickname">{{ c.nickname }}</text>
 					<view class="sub-row">
-						<text class="stars">{{ '★'.repeat(c.score) + '☆'.repeat(5 - c.score) }}</text>
+						<text class="stars"><text v-for="n in 5" :key="n" class="apx apx-star" :style="{ color: n <= c.score ? '#F2C56B' : '#E4DACB' }"></text></text>
 						<text v-if="c.hasOrder" class="bought-tag">已购</text>
 					</view>
 				</view>
@@ -44,7 +44,7 @@
 		</view>
 
 		<view v-if="!comments.length && !loading" class="ap-empty">
-			<text class="em">💬</text>
+			<text class="em apx apx-chat_bubble"></text>
 			还没有留言，快来抢沙发～
 		</view>
 		<view v-if="loading" class="loading-tip">加载中...</view>
@@ -55,7 +55,7 @@
 			<view class="write-panel">
 				<view class="panel-head">
 					<text class="panel-title">写留言</text>
-					<text class="close" @tap="writeOpen = false">✕</text>
+					<text class="close apx apx-close" @tap="writeOpen = false"></text>
 				</view>
 				<scroll-view scroll-y class="panel-body">
 					<!-- 关联订单（已购资格：必选） -->
@@ -72,7 +72,7 @@
 							</view>
 						</view>
 						<view v-else class="no-order">
-							🛒 你还没有购买过该商品（无合格订单），购买后即可留言～
+							<text class="apx apx-shopping_cart"></text> 你还没有购买过该商品（无合格订单），购买后即可留言～
 						</view>
 					</view>
 					<!-- 评分 -->
@@ -84,7 +84,7 @@
 								:key="s"
 								:class="['star', s <= score ? 'on' : '']"
 								@tap="score = s"
-							>★</text>
+							><text class="apx apx-star" style="color:#E2603F"></text></text>
 						</view>
 					</view>
 					<!-- 内容 -->
@@ -98,10 +98,10 @@
 						<view class="image-grid">
 							<view v-for="(img, i) in images" :key="i" class="image-item">
 								<image class="preview" :src="BASE_URL + img" mode="aspectFill" @tap="previewImg(i)" />
-								<view class="remove" @tap="images.splice(i, 1)">✕</view>
+								<view class="remove" @tap="images.splice(i, 1)"><text class="apx apx-close"></text></view>
 							</view>
 							<view v-if="images.length < 5" class="add-image ap-press" @tap="addImages">
-								<text class="add-icon">📷</text>
+								<text class="add-icon apx apx-photo_camera"></text>
 							</view>
 						</view>
 					</view>
@@ -400,7 +400,7 @@ export default {
 					padding: 0 12rpx;
 					font-size: 18rpx;
 					color: $ap-green;
-					background-color: rgba(127, 183, 126, 0.12);
+					background-color: rgba(127, 156, 124, 0.12);
 					border-radius: $ap-radius-pill;
 				}
 			}

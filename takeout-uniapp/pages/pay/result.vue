@@ -1,12 +1,12 @@
 <template>
 	<view class="page">
-		<!-- 庆祝动效（纯 CSS：✅ 缩放弹入 + 彩点飘落） -->
+		<!-- 庆祝动效（纯 CSS：对勾缩放弹入 + 彩点飘落） -->
 		<view class="celebrate">
-			<view class="check-circle">✅</view>
+			<view class="check-circle"><text class="apx apx-check_circle"></text></view>
 			<view v-for="(c, i) in confetti" :key="i" class="confetti" :style="c.style"></view>
 		</view>
 		<text class="title">支付成功！</text>
-		<text class="sub">阿婆这就开始准备你的餐啦 🍚</text>
+		<text class="sub">阿婆这就开始准备你的餐啦 <text class="apx apx-rice_bowl"></text></text>
 
 		<view class="result-card ap-card" v-if="order.id">
 			<view class="row">
@@ -66,7 +66,7 @@ export default {
 		},
 		/** 庆祝彩点（随机颜色/位置/延迟，纯 CSS 动画） */
 		makeConfetti() {
-			const colors = ['#FF7043', '#FFC53D', '#7FB77E', '#FFB6A3', '#FFE3C7']
+			const colors = ['#3F7A4E', '#F2C56B', '#E2603F', '#F2C56B', '#FBEEDC']
 			const list = []
 			for (let i = 0; i < 14; i++) {
 				list.push({

@@ -145,4 +145,31 @@ export function request(options) {
 	})
 }
 
-export default { request, login, ensureLogin, getToken, getMember, clearLogin, BASE_URL }
+/**
+ * 更新本地会员资料（昵称/头像等），仅写本地缓存：
+ * 用于欢迎页确认微信头像昵称后，在「我的」等页面即时展示。
+ * 不改变服务端记录，后端业务数据（订单/评论）仍以服务端为准。
+ */
+export function updateMember(partial) {
+	const cur = getMember() || {}
+	const next = Object.assign({}, cur, partial || {})
+	uni.setStorageSync(MEMBER_KEY, next)
+	return next
+}
+
+/**
+ * 更新会员资料到服务端（昵称/头像），成功后同步本地缓存。
+ * @param payload {nickname, avatar}；avatar 为上传接口返回的相对路径（不传则不改头像）
+ * @return 更新后的本地会员对象
+ */
+export function updateProfile(payload) {
+	return request({ url: '/api/member/profile', method: 'POST', data: payload }).then((body) => {
+		const data = (body && body.data) || {}
+		const patch = {}
+		if (data.nickname) patch.nickname = data.nickname
+		if (data.avatar) patch.avatar = data.avatar
+		return updateMember(patch)
+	})
+}
+
+export default { request, login, ensureLogin, getToken, getMember, updateMember, updateProfile, clearLogin, BASE_URL }

@@ -8,7 +8,7 @@
 				<text class="amount">{{ fix(order.payAmount) }}</text>
 			</view>
 			<view class="countdown" v-if="order.status === 0 && remainSeconds > 0">
-				⏰ {{ formatRemain }} 后未支付将自动关闭
+				<text class="apx apx-alarm"></text> {{ formatRemain }} 后未支付将自动关闭
 			</view>
 			<view class="countdown closed" v-if="order.status === 6">
 				订单已超时关闭，请返回重新下单
@@ -42,12 +42,12 @@
 		<!-- 支付方式（三期 T26：渠道与文案由 /api/pay/config 下发） -->
 		<view class="pay-card ap-card">
 			<view class="pay-row">
-				<text class="pay-icon">💰</text>
+				<text class="pay-icon apx apx-payments"></text>
 				<view class="pay-info">
 					<text class="pay-name">{{ payConfig.label }}</text>
 					<text class="pay-tip">{{ payConfig.channel === 'wechat' ? '在微信收银台完成付款' : '模拟支付，仅用于演示，不产生真实扣款' }}</text>
 				</view>
-				<text class="pay-check">✔️</text>
+				<text class="pay-check apx apx-check"></text>
 			</view>
 		</view>
 

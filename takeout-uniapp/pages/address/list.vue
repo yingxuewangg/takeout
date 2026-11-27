@@ -1,6 +1,10 @@
 <template>
 	<view class="page">
 		<scroll-view scroll-y class="list">
+			<!-- 加载骨架屏：数据返回前占位，避免空白/空状态误闪 -->
+			<view v-if="loading && !addressList.length" class="addr-skeleton">
+				<ap-skeleton variant="list" :count="4" />
+			</view>
 			<view v-for="a in addressList" :key="a.id" class="addr-card">
 				<view class="addr-main" @tap="chooseAndBack(a)">
 					<view class="addr-line1">
@@ -16,8 +20,8 @@
 					<text class="op danger" @tap="removeAddress(a)">删除</text>
 				</view>
 			</view>
-			<view v-if="!addressList.length" class="ap-empty">
-				<text class="em">🏠</text>
+			<view v-if="!loading && !addressList.length" class="ap-empty">
+				<text class="em apx apx-home"></text>
 				还没有收货地址，点下方按钮新增
 			</view>
 		</scroll-view>
@@ -31,7 +35,7 @@
 			<view class="address-form">
 				<view class="form-head">
 					<text class="form-title">{{ form.id ? '编辑地址' : '新增地址' }}</text>
-					<text class="close" @tap="showForm = false">✕</text>
+					<text class="close apx apx-close" @tap="showForm = false"></text>
 				</view>
 				<view class="form-body">
 					<view class="form-row">
@@ -53,7 +57,7 @@
 					<view class="form-row map-row">
 						<text class="label">地图选点</text>
 						<view class="map-pick">
-							<view class="pick-btn ap-press" @tap="pickOnMap">📍 在地图上选点（自动填充地址）</view>
+							<view class="pick-btn ap-press" @tap="pickOnMap"><text class="apx apx-location_on"></text> 在地图上选点（自动填充地址）</view>
 							<map
 								v-if="form.longitude && form.latitude"
 								class="map-preview"
@@ -72,7 +76,7 @@
 					</view>
 					<view class="form-row">
 						<text class="label">设为默认</text>
-						<switch :checked="form.isDefault === 1" color="#FF7043" @change="form.isDefault = $event.detail.value ? 1 : 0" />
+						<switch :checked="form.isDefault === 1" color="#3F7A4E" @change="form.isDefault = $event.detail.value ? 1 : 0" />
 					</view>
 				</view>
 				<view class="foot">
@@ -91,6 +95,7 @@ export default {
 	data() {
 		return {
 			addressList: [],
+			loading: true,
 			showForm: false,
 			form: {}
 		}
@@ -125,28 +130,35 @@ export default {
 			this.form.latitude = null
 		},
 		/**
-		 * 地图选点（四期 T35）：chooseLocation 取坐标 → 逆解析回填省市区/详址 → 存坐标。
+		 * 地图选点（四期 T35）：chooseLocation 取坐标 -> 逆解析回填省市区/详址 -> 存坐标。
 		 * 逆解析失败降级：把选点页返回的完整地址串填入详址（坐标仍保存，骑手追踪可用）。
 		 * 后端未配置 key（/api/map/config 报错）时提示手动填写，选点按钮即优雅降级。
 		 */
 		async pickOnMap() {
-			let key
+			// 选点（wx.chooseLocation）本身免费且无需 key；仅"坐标转省市区"的逆解析需要腾讯位置服务 key。
+			// 未配置 key 时不再阻断选点：照常选点，把完整地址填入详址，省市区由用户补充。
+			let key = ''
 			try {
 				key = await getMapKey()
 			} catch (e) {
-				uni.showToast({ title: '地图服务未配置，可手动填写地址', icon: 'none' })
-				return
+				key = ''
 			}
 			try {
 				const loc = await chooseLocation()
-				try {
-					const g = await reverseGeocode(key, loc.latitude, loc.longitude)
-					this.form.province = g.province
-					this.form.city = g.city
-					this.form.district = g.district
-					this.form.detail = g.detail
-				} catch (e) {
+				if (key) {
+					try {
+						const g = await reverseGeocode(key, loc.latitude, loc.longitude)
+						this.form.province = g.province
+						this.form.city = g.city
+						this.form.district = g.district
+						this.form.detail = g.detail
+					} catch (e) {
+						this.form.detail = [loc.address, loc.name].filter(Boolean).join(' ')
+					}
+				} else {
+					// 无 key：直接使用选点返回的完整地址，提示补充省市区
 					this.form.detail = [loc.address, loc.name].filter(Boolean).join(' ')
+					uni.showToast({ title: '已填入地址，请补充省/市/区', icon: 'none' })
 				}
 				// 文字填完再写坐标（上面 watch 会清坐标，最终以此为准）
 				this.form.longitude = loc.longitude
@@ -157,11 +169,14 @@ export default {
 			}
 		},
 		async loadList() {
+			this.loading = true
 			try {
 				const body = await request({ url: '/api/address/list' })
 				this.addressList = body.data || []
 			} catch (e) {
 				uni.showToast({ title: e.message || '地址加载失败', icon: 'none' })
+			} finally {
+				this.loading = false
 			}
 		},
 		addressFull(a) {
@@ -232,7 +247,7 @@ export default {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background-color: #fff6ec;
+	background-color: $ap-bg;
 	display: flex;
 	flex-direction: column;
 	padding: 24rpx 24rpx 160rpx;
@@ -248,7 +263,7 @@ export default {
 	border-radius: 24rpx;
 	padding: 24rpx;
 	margin-bottom: 20rpx;
-	box-shadow: 0 4rpx 16rpx rgba(255, 112, 67, 0.08);
+	box-shadow: 0 4rpx 16rpx rgba(176, 137, 104, 0.08);
 }
 
 .addr-line1 {
@@ -258,20 +273,20 @@ export default {
 	.addr-name {
 		font-size: 30rpx;
 		font-weight: 600;
-		color: #4a3728;
+		color: $ap-text;
 	}
 
 	.addr-phone {
 		margin-left: 16rpx;
 		font-size: 26rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 
 	.default-tag {
 		margin-left: 16rpx;
 		font-size: 20rpx;
-		color: #ff7043;
-		border: 1rpx solid #ff7043;
+		color: $ap-primary;
+		border: 1rpx solid $ap-primary;
 		border-radius: 999rpx;
 		padding: 2rpx 12rpx;
 	}
@@ -281,7 +296,7 @@ export default {
 	display: block;
 	margin-top: 10rpx;
 	font-size: 26rpx;
-	color: #4a3728;
+	color: $ap-text;
 	line-height: 1.5;
 }
 
@@ -293,11 +308,11 @@ export default {
 	.op {
 		margin-left: 32rpx;
 		font-size: 26rpx;
-		color: #a89888;
+		color: $ap-text-light;
 	}
 
 	.op.danger {
-		color: #f56c6c;
+		color: $ap-accent;
 	}
 }
 
@@ -305,7 +320,7 @@ export default {
 	padding: 120rpx 0;
 	text-align: center;
 	font-size: 26rpx;
-	color: #a89888;
+	color: $ap-text-light;
 
 	.em {
 		display: block;
@@ -328,8 +343,8 @@ export default {
 		color: #ffffff;
 		font-size: 30rpx;
 		font-weight: 600;
-		background-color: #ff7043;
-		box-shadow: 0 8rpx 20rpx rgba(255, 112, 67, 0.3);
+		background-color: $ap-primary;
+		box-shadow: 0 8rpx 20rpx rgba(176, 137, 104, 0.3);
 	}
 }
 
@@ -346,12 +361,12 @@ export default {
 		.form-title {
 			font-size: 32rpx;
 			font-weight: 600;
-			color: #4a3728;
+			color: $ap-text;
 		}
 
 		.close {
 			font-size: 32rpx;
-			color: #a89888;
+			color: $ap-text-light;
 			padding: 8rpx;
 		}
 	}
@@ -368,7 +383,7 @@ export default {
 		.label {
 			width: 160rpx;
 			font-size: 28rpx;
-			color: #4a3728;
+			color: $ap-text;
 			flex-shrink: 0;
 		}
 
@@ -377,9 +392,9 @@ export default {
 			height: 72rpx;
 			padding: 0 20rpx;
 			border-radius: 16rpx;
-			background-color: #fff6ec;
+			background-color: $ap-bg;
 			font-size: 28rpx;
-			color: #4a3728;
+			color: $ap-text;
 		}
 
 		.region-inputs {
@@ -392,9 +407,9 @@ export default {
 				height: 72rpx;
 				padding: 0 12rpx;
 				border-radius: 16rpx;
-				background-color: #fff6ec;
+				background-color: $ap-bg;
 				font-size: 28rpx;
-				color: #4a3728;
+				color: $ap-text;
 				text-align: center;
 			}
 		}
@@ -412,10 +427,10 @@ export default {
 				line-height: 72rpx;
 				text-align: center;
 				border-radius: 16rpx;
-				background-color: #fff6ec;
-				border: 1rpx dashed #ffab91;
+				background-color: $ap-bg;
+				border: 1rpx dashed $ap-primary;
 				font-size: 28rpx;
-				color: #ff7043;
+				color: $ap-primary;
 			}
 
 			.map-preview {

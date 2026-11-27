@@ -16,7 +16,7 @@
 				</view>
 			</view>
 			<view class="countdown" v-if="order.status === 0 && remainSeconds > 0">
-				⏰ {{ formatRemain }} 后未支付自动关闭
+				<text class="apx apx-alarm"></text> {{ formatRemain }} 后未支付自动关闭
 			</view>
 		</view>
 
@@ -34,7 +34,7 @@
 			</template>
 			<template v-else>
 				<view class="addr-row" v-if="addressInfo">
-					<text class="addr-icon">📍</text>
+					<text class="addr-icon apx apx-location_on"></text>
 					<view class="addr-body">
 						<view class="addr-line1">
 							<text class="addr-name">{{ addressInfo.name }}</text>
@@ -57,7 +57,7 @@
 				<view class="item-right">
 					<text class="item-qty">x{{ item.quantity }}</text>
 					<text class="item-subtotal">¥{{ fix(item.subtotal) }}</text>
-					<!-- T20 评价提醒：已完成且未退款成功且未评价 → 明细级去评价 -->
+					<!-- T20 评价提醒：已完成且未退款成功且未评价 -> 明细级去评价 -->
 					<text
 						v-if="order.status === 5 && order.refundStatus !== 2 && !order.hasCommented && item.goodsId"
 						class="comment-link ap-press"
@@ -83,7 +83,7 @@
 		<view class="refund-card ap-card" v-if="order.refundStatus === 1 || (refunds.length && order.refundStatus !== 2)">
 			<view class="card-title-row">
 				<text class="card-title">退款进度</text>
-				<text class="shop-phone" @tap="callShop" v-if="shopPhone">☎️ 联系商家：{{ shopPhone }}</text>
+				<text class="shop-phone" @tap="callShop" v-if="shopPhone"><text class="apx apx-call"></text> 联系商家：{{ shopPhone }}</text>
 			</view>
 			<view v-for="(r, i) in refunds" :key="r.id" class="refund-item">
 				<view class="refund-line1">
@@ -339,7 +339,7 @@ export default {
 }
 
 .status-card {
-	background: linear-gradient(135deg, $ap-primary, #ff8f65);
+	background: linear-gradient(135deg, $ap-primary, $ap-deep);
 	border-radius: $ap-radius;
 	padding: 40rpx 32rpx;
 	color: #FFFFFF;

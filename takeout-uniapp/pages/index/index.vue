@@ -1,71 +1,80 @@
 <template>
 	<view class="page">
-		<!-- 店铺信息条（点击进商家信息页：位置/地图/电话） -->
-		<view class="shop-bar ap-card ap-press" @tap="goShopInfo">
+		<!-- 品牌头图（中文 Logo + 同色线稿插画） -->
+		<view class="brand-hero">
+			<view class="brand-logo">
+				<text class="brand-letters">阿 婆</text>
+				<text class="brand-word">干饭社</text>
+			</view>
+			<!-- 线稿场景：与 Logo 同为 $ap-primary 色的手绘插画 -->
+			<image class="brand-scene-img" src="/static/images/brand-scene.svg" mode="widthFix" />
+		</view>
+
+		<!-- 门店信息卡片（设计稿风格：店名 + 营业标签 + 公告 + 分隔线 + 时间/电话） -->
+		<view class="shop-card ap-card ap-press" @tap="goShopInfo">
 			<view class="shop-name-row">
-				<text class="emoji">🍚</text>
+				<text class="seal">婆</text>
 				<text class="shop-name">{{ shop.shopName || '阿婆干饭社' }}</text>
-				<text :class="['biz-tag', shop.businessStatus === 1 ? 'open' : 'closed']">
+				<text :class="['tag-status', shop.businessStatus === 1 ? 'open' : 'closed']">
 					{{ shop.businessStatus === 1 ? '营业中' : '已打烊' }}
 				</text>
 			</view>
-			<text class="notice" v-if="shop.notice">📣 {{ shop.notice }}</text>
+			<text class="notice" v-if="shop.notice"><text class="apx apx-campaign"></text> {{ shop.notice }}</text>
+			<view class="divider-line"></view>
 			<view class="meta" v-if="shop.businessHours">
-				<text>🕐 {{ shop.businessHours }}</text>
-				<text class="phone" @tap.stop="callShop" v-if="shop.phone">☎️ {{ shop.phone }}</text>
+				<text><text class="apx apx-schedule"></text> {{ shop.businessHours }}</text>
+				<text class="phone" @tap.stop="callShop" v-if="shop.phone"><text class="apx apx-call"></text> {{ shop.phone }}</text>
 			</view>
 		</view>
 
-		<!-- 堂食 / 外卖切换（下单方式，T4 确认订单使用） -->
-		<view class="dining-bar ap-card">
+		<!-- 堂食 / 外卖切换（设计稿风格：胶囊分段 + 起送提示，保留全部交互） -->
+		<view class="dining-bar">
 			<view class="dining-switch">
 				<view :class="['opt ap-press', dining.type === 'dine' ? 'active' : '']" @tap="switchDining('dine')">
-					🍜 堂食
+					<text class="apx apx-ramen_dining"></text> 堂食
 				</view>
 				<view :class="['opt ap-press', dining.type === 'takeout' ? 'active' : '']" @tap="switchDining('takeout')">
-					🛵 外卖配送
+					<text class="apx apx-two_wheeler"></text> 外卖配送
 				</view>
 			</view>
 			<view v-if="dining.type === 'dine'" class="dining-tip" @tap="editTableNo">
-				桌号：{{ dining.tableNo ? dining.tableNo + ' 号' : '点击选择' }} ✏️
+				桌号：{{ dining.tableNo ? dining.tableNo + ' 号' : '点击选择' }} <text class="apx apx-edit"></text>
 			</view>
 			<view v-else class="dining-tip">
 				起送 ¥{{ shop.minDeliveryAmount || 0 }} · 配送费 ¥{{ shop.deliveryFee || 0 }}
 			</view>
 		</view>
 
-		<!-- 我的订单入口（T6 订单中心） -->
-		<view class="order-entry ap-card ap-press" @tap="goOrders">
-			<text class="entry-icon">🧾</text>
-			<text class="entry-text">我的订单</text>
-			<text class="entry-arrow">›</text>
+		<!-- 快捷入口（设计稿风格：圆形图标 + 文字 + 箭头，保留全部跳转） -->
+		<view class="quick-entry ap-card ap-press" @tap="goOrders">
+			<view class="entry-ico"><text class="apx apx-assignment"></text></view>
+			<text class="entry-label">我的订单</text>
+			<text class="entry-chev">›</text>
 		</view>
 
-		<!-- 我的收藏入口（T20 子项④） -->
-		<view class="order-entry ap-card ap-press" @tap="goFavorites">
-			<text class="entry-icon">❤️</text>
-			<text class="entry-text">我的收藏</text>
-			<text class="entry-arrow">›</text>
+		<view class="quick-entry ap-card ap-press" @tap="goFavorites">
+			<view class="entry-ico"><text class="apx apx-favorite" style="color:#A79C8C"></text></view>
+			<text class="entry-label">我的收藏</text>
+			<text class="entry-chev">›</text>
 		</view>
 
-		<!-- AI 助手入口（二期 RAG） -->
-		<view class="order-entry ap-card ap-press" @tap="goAiChat">
-			<text class="entry-icon">🤖</text>
-			<text class="entry-text">问问阿婆（AI 点餐助手）</text>
-			<text class="entry-arrow">›</text>
+		<view class="quick-entry ap-card ap-press" @tap="goAiChat">
+			<view class="entry-ico"><text class="apx apx-elderly"></text></view>
+			<text class="entry-label">问问阿婆（AI 点餐助手）</text>
+			<text class="entry-chev">›</text>
 		</view>
 
 		<!-- 骑手配送工作台入口（四期 T38：仅商家绑定的骑手可见） -->
-		<view class="order-entry ap-card ap-press" v-if="riderEntryVisible" @tap="goRider">
-			<text class="entry-icon">🛵</text>
-			<text class="entry-text">骑手配送工作台</text>
-			<text class="entry-arrow">›</text>
+		<view class="quick-entry ap-card ap-press" v-if="riderEntryVisible" @tap="goRider">
+			<view class="entry-ico"><text class="apx apx-two_wheeler"></text></view>
+			<text class="entry-label">骑手配送工作台</text>
+			<text class="entry-chev">›</text>
 		</view>
 
 		<!-- 为你推荐（四期 T30/T31：登录走个性化推荐，游客走销量热度榜） -->
 		<view class="reco-bar ap-card" v-if="recommends.length">
 			<view class="reco-head">
-				<text class="reco-title">👀 为你推荐</text>
+				<text class="reco-title"><text class="apx apx-visibility"></text> 为你推荐</text>
 				<text class="reco-sub">{{ recoSource === 'mine' ? '照你的口味挑的' : '店里人气 TOP' }}</text>
 			</view>
 			<scroll-view class="reco-scroll" scroll-x>
@@ -88,7 +97,7 @@
 		<!-- 搜索 -->
 		<view class="search-bar">
 			<view class="search-box ap-card">
-				<text class="search-icon">🔍</text>
+				<text class="search-icon apx apx-search"></text>
 				<input
 					class="search-input"
 					v-model="keyword"
@@ -97,33 +106,39 @@
 					confirm-type="search"
 					@confirm="doSearch"
 				/>
-				<text v-if="searchMode" class="clear" @tap="clearSearch">✕</text>
+				<text v-if="searchMode" class="clear apx apx-close" @tap="clearSearch"></text>
 			</view>
 			<view class="search-btn ap-press" @tap="doSearch">搜索</view>
 		</view>
 
-		<!-- 主体：左分类 + 右商品 -->
-		<view class="menu-wrap" v-if="!searchMode">
-			<scroll-view class="cate-side" scroll-y>
+		<!-- 分类 chip -->
+		<scroll-view class="cate-chips" scroll-x v-if="!searchMode">
+			<view class="chips-inner">
 				<view
 					v-for="c in categories"
-					:key="c.categoryId"
-					:class="['cate-item', currentCateId === c.categoryId ? 'active' : '']"
+					:key="'chip-' + c.categoryId"
+					:class="['chip', currentCateId === c.categoryId ? 'on' : '']"
 					@tap="switchCate(c.categoryId)"
-				>
-					<text class="cate-name">{{ c.categoryName }}</text>
-				</view>
-			</scroll-view>
+				>{{ c.categoryName }}</view>
+			</view>
+		</scroll-view>
 
-			<scroll-view
-				class="goods-side"
-				scroll-y
-				:scroll-into-view="'cate-anchor-' + currentCateId"
-				scroll-with-animation
-				@scroll="onGoodsScroll"
-			>
-				<view v-for="c in categories" :key="'block-' + c.categoryId" :id="'cate-anchor-' + c.categoryId">
-					<view class="cate-title">{{ c.categoryName }}</view>
+		<!-- 主体：双列网格（按分类分组） -->
+		<scroll-view
+			class="goods-scroll"
+			scroll-y
+			v-if="!searchMode"
+			:scroll-into-view="'cate-anchor-' + currentCateId"
+			scroll-with-animation
+			@scroll="onGoodsScroll"
+		>
+			<!-- 首屏骨架屏：菜单加载完成前占位，避免空白/空状态闪烁 -->
+			<view v-if="menuLoading && !categories.length" class="menu-skeleton">
+				<ap-skeleton variant="grid" :count="6" />
+			</view>
+			<view v-for="c in categories" :key="'block-' + c.categoryId" :id="'cate-anchor-' + c.categoryId">
+				<view class="cate-title">{{ c.categoryName }}</view>
+				<view class="goods-grid">
 					<goods-card
 						v-for="g in c.goodsList"
 						:key="g.id"
@@ -133,31 +148,33 @@
 						@add="onAddTap"
 						@fav="onFavToggle"
 					/>
-					<view v-if="!c.goodsList || !c.goodsList.length" class="empty-cate">
-						该分类暂无在售菜品～
-					</view>
 				</view>
-				<view v-if="!categories.length" class="ap-empty">
-					<text class="em">🍚</text>
-					菜单准备中，稍后再来看看～
+				<view v-if="!c.goodsList || !c.goodsList.length" class="empty-cate">
+					该分类暂无在售菜品～
 				</view>
-				<view class="bottom-placeholder">— 阿婆说：要好好吃饭 —</view>
-			</scroll-view>
-		</view>
+			</view>
+			<view v-if="!menuLoading && !categories.length" class="ap-empty">
+				<text class="em apx apx-rice_bowl"></text>
+				菜单准备中，稍后再来看看～
+			</view>
+			<view class="bottom-placeholder">— 阿婆说：要好好吃饭 —</view>
+		</scroll-view>
 
 		<!-- 搜索结果 -->
 		<scroll-view class="search-result" scroll-y v-else>
-			<goods-card
-				v-for="g in searchResults"
-				:key="'s-' + g.id"
-				:goods="g"
-				:favorited="favoriteIds.includes(g.id)"
-				@open="goDetail"
-				@add="onAddTap"
-				@fav="onFavToggle"
-			/>
+			<view class="goods-grid">
+				<goods-card
+					v-for="g in searchResults"
+					:key="'s-' + g.id"
+					:goods="g"
+					:favorited="favoriteIds.includes(g.id)"
+					@open="goDetail"
+					@add="onAddTap"
+					@fav="onFavToggle"
+				/>
+			</view>
 			<view v-if="searched && !searchResults.length" class="ap-empty">
-				<text class="em">🥺</text>
+				<text class="em apx apx-sentiment_dissatisfied"></text>
 				没有找到相关菜品，换个关键词试试～
 			</view>
 		</scroll-view>
@@ -165,6 +182,7 @@
 		<!-- 底部购物车栏（合计/角标弹跳/去结算） -->
 		<cart-bar
 			v-if="categories.length"
+			:raised="true"
 			:count="cartCount"
 			:amount="cartAmount"
 			button-text="去结算"
@@ -172,13 +190,16 @@
 			@checkout="goCart"
 		/>
 
+		<!-- 底部 tabbar（点单/订单/我的） -->
+		<app-tabbar active="menu" />
+
 		<!-- 加购抛物线飞入动画（微交互：商品飞向购物车） -->
 		<view
 			v-for="dot in flyDots"
 			:key="dot.id"
 			class="fly-dot"
 			:style="{ left: dot.x + 'px', top: dot.y + 'px', transform: dot.moved ? 'translate(' + dot.tx + 'px,' + dot.ty + 'px) scale(0.4)' : 'translate(0,0)', opacity: dot.moved ? 0.3 : 1 }"
-		>🍚</view>
+		><text class="apx apx-rice_bowl"></text></view>
 	</view>
 </template>
 
@@ -191,6 +212,7 @@ export default {
 		return {
 			shop: {},                    // 店铺信息（含营业状态/配送费/起送价）
 			categories: [],              // 分类 + 在售菜品
+			menuLoading: true,           // 菜单首屏加载中（骨架屏占位）
 			currentCateId: null,         // 当前选中分类
 			cateOffsets: [],             // 右侧各分类区块 offsetTop（滚动联动）
 			dining: { type: 'dine', tableNo: '' }, // 履约方式
@@ -203,7 +225,7 @@ export default {
 			cartAmount: 0,               // 购物车有效合计金额
 			flyDots: [],                 // 加购飞入动画点
 			flySeq: 0,
-			favoriteIds: [],             // T20 收藏的菜品ID集合（❤状态展示）
+			favoriteIds: [],             // T20 收藏的菜品ID集合（收藏状态展示）
 			recommends: [],              // 四期 T31 为你推荐（RecommendVo 列表）
 			recoSource: 'hot',           // 推荐来源：mine=个性化 / hot=热度兜底
 			riderEntryVisible: false     // 四期 T38 骑手配送入口（登录且 isRider 才显示）
@@ -242,6 +264,7 @@ export default {
 		},
 		/** 菜单列表（走后端缓存，售罄标记随列表下发） */
 		async loadMenu() {
+			this.menuLoading = true
 			try {
 				const body = await request({ url: '/api/menu/list', needAuth: false })
 				this.categories = body.data || []
@@ -253,6 +276,8 @@ export default {
 				this.loadStock()
 			} catch (e) {
 				uni.showToast({ title: e.message || '菜单加载失败', icon: 'none' })
+			} finally {
+				this.menuLoading = false
 			}
 		},
 		/** T12：批量拉取启用每日限量的菜品库存，合并 remainQty 到列表项 */
@@ -469,7 +494,7 @@ export default {
 				}
 			}
 		},
-		/** T20 加载收藏 ID 集合（未登录静默跳过，❤ 均为空心） */
+		/** T20 加载收藏 ID 集合（未登录静默跳过，收藏均为空心） */
 		async loadFavorites() {
 			if (!getMember()) {
 				this.favoriteIds = []
@@ -482,7 +507,7 @@ export default {
 				this.favoriteIds = []
 			}
 		},
-		/** T20 收藏/取消收藏（菜单卡片❤） */
+		/** T20 收藏/取消收藏（菜单卡片收藏） */
 		async onFavToggle(goods) {
 			try {
 				await ensureLogin()
@@ -562,9 +587,51 @@ export default {
 	transition: transform 0.6s cubic-bezier(0.35, -0.4, 0.7, 1), opacity 0.6s ease-in;
 }
 
-/* 店铺信息条 */
-.shop-bar {
-	padding: 24rpx;
+/* ===== 品牌头图（中文 Logo + 同色线稿插画，颜色统一为 $ap-primary） ===== */
+.brand-hero {
+	position: relative;
+	margin-bottom: 20rpx;
+	overflow: hidden;
+	border-radius: $ap-radius;
+	background-color: $ap-card;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 40rpx 0 0;
+}
+.brand-logo {
+	text-align: center;
+	z-index: 2;
+
+	.brand-letters {
+		display: block;
+		font-family: "Songti SC", "SimSun", serif;
+		font-size: 88rpx;
+		line-height: 1;
+		letter-spacing: 24rpx;
+		font-weight: 700;
+		color: $ap-primary;
+	}
+
+	.brand-word {
+		display: block;
+		margin-top: 16rpx;
+		font-family: "Songti SC", "SimSun", serif;
+		font-size: 30rpx;
+		letter-spacing: 16rpx;
+		color: $ap-primary;
+	}
+}
+/* 线稿插画：SVG 线条色 #A9714B 与 Logo 主色一致，widthFix 保持比例 */
+.brand-scene-img {
+	display: block;
+	width: 100%;
+	margin-top: 8rpx;
+}
+
+/* 门店信息卡片（设计稿风格） */
+.shop-card {
+	padding: 28rpx;
 
 	.shop-name-row {
 		display: flex;
@@ -573,14 +640,14 @@ export default {
 		.emoji { font-size: 40rpx; margin-right: 12rpx; }
 
 		.shop-name {
-			font-size: 36rpx;
+			font-size: 34rpx;
 			font-weight: 700;
 			color: $ap-text;
 		}
 
-		.biz-tag {
+		.tag-status {
 			margin-left: auto;
-			padding: 4rpx 20rpx;
+			padding: 6rpx 22rpx;
 			font-size: 22rpx;
 			border-radius: $ap-radius-pill;
 
@@ -598,16 +665,22 @@ export default {
 
 	.notice {
 		display: block;
-		margin-top: 12rpx;
+		margin-top: 16rpx;
 		font-size: 24rpx;
+		line-height: 1.6;
 		color: $ap-text-light;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
+	.divider-line {
+		height: 2rpx;
+		background-color: $ap-bg;
+		margin: 18rpx 0;
+	}
+
 	.meta {
-		margin-top: 12rpx;
 		display: flex;
 		justify-content: space-between;
 		font-size: 22rpx;
@@ -691,21 +764,22 @@ export default {
 	}
 }
 
-/* 堂食/外卖切换 */
+/* 堂食/外卖切换（设计稿风格：胶囊分段） */
 .dining-bar {
 	margin-top: 20rpx;
-	padding: 20rpx 24rpx;
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 
 	.dining-switch {
 		display: flex;
-		background-color: $ap-bg;
+		background-color: $ap-card;
 		border-radius: $ap-radius-pill;
-		padding: 6rpx;
+		padding: 8rpx;
+		box-shadow: $ap-shadow;
 
 		.opt {
-			padding: 10rpx 28rpx;
+			padding: 14rpx 34rpx;
 			font-size: 26rpx;
 			color: $ap-text-light;
 			border-radius: $ap-radius-pill;
@@ -719,34 +793,42 @@ export default {
 	}
 
 	.dining-tip {
-		margin-left: auto;
-		font-size: 24rpx;
+		margin-left: 16rpx;
+		font-size: 22rpx;
 		color: $ap-text-light;
+		text-align: right;
 	}
 }
 
-/* 我的订单入口 */
-.order-entry {
+/* 快捷入口（设计稿风格：圆形图标 + 文字 + 箭头） */
+.quick-entry {
 	margin-top: 20rpx;
-	padding: 22rpx 28rpx;
+	padding: 20rpx 24rpx;
 	display: flex;
 	align-items: center;
 
-	.entry-icon {
-		font-size: 32rpx;
-		margin-right: 14rpx;
+	.entry-ico {
+		width: 56rpx;
+		height: 56rpx;
+		border-radius: 50%;
+		background-color: $ap-bg;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 30rpx;
+		margin-right: 20rpx;
 	}
 
-	.entry-text {
+	.entry-label {
 		font-size: 28rpx;
-		font-weight: 700;
+		font-weight: 500;
 		color: $ap-text;
 	}
 
-	.entry-arrow {
+	.entry-chev {
 		margin-left: auto;
-		font-size: 36rpx;
-		color: $ap-text-light;
+		font-size: 40rpx;
+		color: $ap-primary;
 	}
 }
 
@@ -798,75 +880,79 @@ export default {
 }
 
 /* 主体布局 */
-.menu-wrap {
-	flex: 1;
-	display: flex;
-	margin-top: 20rpx;
-	height: 70vh;
+.cate-chips {
+	white-space: nowrap;
+	margin-top: 10rpx;
+	width: 100%;
 
-	.cate-side {
-		width: 176rpx;
+	.chips-inner {
+		display: inline-flex;
+		gap: 16rpx;
+		padding: 6rpx 4rpx;
+	}
+
+	.chip {
 		flex-shrink: 0;
+		padding: 12rpx 32rpx;
+		font-size: 26rpx;
+		color: $ap-text-light;
 		background-color: $ap-card;
-		border-radius: $ap-radius;
+		border-radius: $ap-radius-pill;
 		box-shadow: $ap-shadow;
-		height: 100%;
+		transition: all 0.18s ease;
 
-		.cate-item {
-			padding: 28rpx 16rpx;
-			text-align: center;
-			font-size: 26rpx;
-			color: $ap-text-light;
-			position: relative;
-
-			&.active {
-				color: $ap-primary;
-				font-weight: 700;
-				background-color: $ap-bg;
-				border-radius: $ap-radius;
-
-				&::before {
-					content: '';
-					position: absolute;
-					left: 0;
-					top: 50%;
-					transform: translateY(-50%);
-					width: 8rpx;
-					height: 40rpx;
-					border-radius: 4rpx;
-					background-color: $ap-primary;
-				}
-			}
-		}
-	}
-
-	.goods-side {
-		flex: 1;
-		height: 100%;
-		padding: 0 0 0 20rpx;
-		box-sizing: border-box;
-
-		.cate-title {
-			padding: 16rpx 8rpx;
-			font-size: 28rpx;
+		&.on {
+			color: #FFFFFF;
 			font-weight: 700;
-			color: $ap-text;
-		}
-
-		.empty-cate {
-			padding: 32rpx;
-			font-size: 24rpx;
-			color: $ap-text-light;
-			text-align: center;
+			background-color: $ap-primary;
+			box-shadow: 0 8rpx 18rpx -10rpx rgba(63, 122, 78, 0.9);
 		}
 	}
+}
+
+.goods-scroll {
+	flex: 1;
+	margin-top: 12rpx;
+	height: 60vh;
+}
+
+.goods-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 22rpx;
+	padding: 4rpx 0 8rpx;
+}
+
+.cate-title {
+	margin: 22rpx 4rpx 14rpx;
+	font-size: 30rpx;
+	font-weight: 800;
+	color: $ap-deep;
+	display: flex;
+	align-items: center;
+
+	&::before {
+		content: '';
+		width: 8rpx;
+		height: 30rpx;
+		border-radius: 6rpx;
+		background-color: $ap-accent;
+		margin-right: 12rpx;
+	}
+}
+
+.empty-cate {
+	padding: 32rpx;
+	font-size: 24rpx;
+	color: $ap-text-light;
+	text-align: center;
 }
 
 /* 搜索结果 */
 .search-result {
 	flex: 1;
-	margin-top: 20rpx;
-	height: 70vh;
+	margin-top: 16rpx;
+	height: 60vh;
 }
 
 .bottom-placeholder {
@@ -875,4 +961,39 @@ export default {
 	font-size: 22rpx;
 	color: $ap-text-light;
 }
+
+/* ============================================================
+   方向 A · 灶台手账 · 燕麦暖咖：顶部与菜单区微调
+   ============================================================ */
+.page { padding: 24rpx 24rpx 264rpx; }
+
+.brand-hero { background-color: transparent; padding: 12rpx 8rpx 0; margin-bottom: 4rpx; }
+.brand-hero .brand-logo .brand-letters { font-size: 66rpx; letter-spacing: 18rpx; }
+.brand-hero .brand-logo .brand-word { font-size: 24rpx; letter-spacing: 10rpx; margin-top: 10rpx; }
+.brand-hero .brand-scene-img { margin-top: 2rpx; }
+
+/* 门店信息卡：账本抬头 + 朱砂印章 */
+.shop-card { padding: 26rpx 28rpx; }
+.shop-card .shop-name-row .seal {
+	width: 60rpx; height: 60rpx; margin-right: 16rpx; flex-shrink: 0;
+	border: 3rpx solid $ap-accent; border-radius: 12rpx;
+	color: $ap-accent; font-family: $ap-serif; font-size: 32rpx; font-weight: 700;
+	display: flex; align-items: center; justify-content: center; transform: rotate(-6deg);
+}
+.shop-card .shop-name-row .shop-name { font-family: $ap-serif; letter-spacing: 2rpx; font-size: 36rpx; }
+.shop-card .divider-line { height: 0; border-top: 2rpx dotted $ap-line; background: transparent; }
+
+/* 快捷入口：去掉卡片感，做成账本细线行 */
+.quick-entry {
+	margin-top: 0; padding: 22rpx 8rpx;
+	background-color: transparent; box-shadow: none; border-radius: 0;
+	border-bottom: 2rpx solid $ap-line;
+}
+.quick-entry .entry-ico { background-color: $ap-paper-2; width: 52rpx; height: 52rpx; font-size: 28rpx; }
+.quick-entry .entry-label { font-family: $ap-serif; letter-spacing: 1rpx; }
+
+
+.search-btn { font-family: $ap-serif; letter-spacing: 2rpx; }
+.bottom-placeholder { font-family: $ap-serif; letter-spacing: 2rpx; }
+
 </style>

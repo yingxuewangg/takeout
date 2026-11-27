@@ -1,7 +1,7 @@
 <template>
 	<view class="page">
 		<view v-if="!items.length" class="ap-empty">
-			<text class="em">🛒</text>
+			<text class="em apx apx-shopping_cart"></text>
 			购物车空空的，先去挑点好吃的吧～
 			<view class="go-menu ap-press" @tap="goMenu">去点餐</view>
 		</view>
@@ -42,7 +42,7 @@
 
 			<!-- 清空 -->
 			<view class="clear-row" @tap="clearCart">
-				🗑️ 清空购物车
+				<text class="apx apx-delete"></text> 清空购物车
 			</view>
 
 			<!-- 底部结算栏 -->
